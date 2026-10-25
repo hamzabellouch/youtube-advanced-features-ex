@@ -84,6 +84,7 @@ YouTube Advanced Features complies strictly with modern browser extension securi
 You retain full control over YouTube Advanced Features. You can adjust settings or remove the extension at any time via your browser settings:
 
 - **Chromium Browsers (Google Chrome, Microsoft Edge, Brave, Opera, Vivaldi):** Navigate to `chrome://extensions/` (or `edge://extensions/`), locate **YouTube Advanced Features**, and toggle it off or click **Remove**.
+- **Mozilla Firefox:** Navigate to `about:addons` > **Extensions**, locate **YouTube Advanced Features**, and choose **Disable** or **Remove**.
 
 
 ### 8. Contact & Support:
@@ -183,6 +184,7 @@ If you have any questions, suggestions, or concerns regarding this Privacy Polic
 تحتفظ بالتحكم الكامل في إضافة YouTube Advanced Features، ويمكنك تعديل إعداداتها أو إزالتها في أي وقت عبر إعدادات المتصفح:
 
 - **متصفحات كروميوم (Google Chrome، Microsoft Edge، Brave، Opera، Vivaldi):** توجه إلى `chrome://extensions/` (أو `edge://extensions/`)، ثم ابحث عن **YouTube Advanced Features** وقم بإيقاف تفعيلها أو الضغط على **إزالة (Remove)**.
+- **متصفح موزيلا فايرفوكس (Firefox):** توجه إلى `about:addons` ثم قسم **الملحقات (Extensions)**، وابحث عن **YouTube Advanced Features** واختر **تعطيل (Disable)** أو **إزالة (Remove)**.
 
 
 ### ٨. التواصل والدعم:

@@ -2,7 +2,7 @@
 
 A modern, lightweight, and high-performance browser extension that enhances your YouTube watching experience—featuring one-click high-resolution frame capture, precision playback speed controls (0.25x up to 5.0x), dynamic hardware-accelerated Ambient Mode Pro, and a multi-layered on-device ad & tracker blocker.
 
-Compatible with all major Chromium-based browsers: **Google Chrome, Brave, Microsoft Edge, Opera, Vivaldi**.
+Compatible with all major Chromium-based browsers (**Google Chrome, Brave, Microsoft Edge, Opera, Vivaldi**) and **Mozilla Firefox** (and Gecko-based browsers).
 
 
 
@@ -43,33 +43,39 @@ Compatible with all major Chromium-based browsers: **Google Chrome, Brave, Micro
 ### <a name="RepositoryStructure"></a> 📁 Repository Structure
 
 ```text
-├── icons/             # Extension toolbar and player action icons (16px, 48px, 128px)
-│   ├── icon16.png     # Active toolbar icon (16x16)
-│   ├── icon16_gray.png# Inactive/disabled toolbar icon (16x16)
-│   ├── icon48.png     # Medium display icon (48x48)
-│   ├── icon48_gray.png# Inactive medium display icon (48x48)
-│   ├── icon128.png    # High-resolution store and management icon (128x128)
-│   └── icon128_gray.png# Inactive high-resolution icon (128x128)
+├── chromium/          # Extension package for Chromium browsers (Chrome, Brave, Edge, Opera, Vivaldi)
+│   ├── icons/         # Extension toolbar and player action icons (16px, 48px, 128px)
+│   ├── rules/         # Declarative Net Request baseline rulesets (ads.json, tracking.json)
+│   ├── background.js  # Service worker (alarms, filter updater, DNR manager)
+│   ├── content.css    # Styles for player buttons, speed sliders, tooltips & toasts
+│   ├── content.js     # Core content script (frame capture, speed slider, Ambient Pro, player UI)
+│   ├── cosmetic.css   # Baseline cosmetic element-hiding CSS for YouTube ad elements
+│   ├── filter_engine.js # Filter list parser & DNR converter engine
+│   ├── lists.json     # Filter list subscriptions (EasyList, AdGuard, GitHub)
+│   ├── main_world.js  # MAIN world script (pre-render player response sanitization)
+│   ├── manifest.json  # Chromium Manifest V3 configuration (Service Worker)
+│   ├── popup.css      # Styling for toolbar action popup
+│   ├── popup.html     # Toolbar action popup interface
+│   └── popup.js       # Filter status display and manual "Update now"
 │
-├── rules/             # Bundled Declarative Net Request baseline rulesets
-│   ├── ads.json       # YouTube network ad-blocking rules
-│   └── tracking.json  # YouTube analytics and tracking-blocking rules
-│
-├── background.js      # Manifest V3 service worker (alarms, filter updater, DNR manager)
-├── content.css        # Styles for player buttons, speed sliders, tooltips & toasts
-├── content.js         # Core content script (frame capture, speed slider, Ambient Pro, player UI)
-├── cosmetic.css       # Baseline cosmetic element-hiding CSS for YouTube ad elements
-├── filter_engine.js   # Standalone ABP/AdGuard filter list parser & DNR converter engine
-├── lists.json         # Open-source filter list subscriptions (EasyList, AdGuard, GitHub)
-├── main_world.js      # MAIN world script (pre-render player response sanitization & anti-adblock bypass)
-├── manifest.json      # Chromium Manifest V3 configuration & permission declarations
-├── popup.css          # Styling for toolbar action popup
-├── popup.html         # Toolbar action popup interface
-├── popup.js           # Logic for filter status display and manual "Update now"
+├── firefox/           # Extension package for Mozilla Firefox & Gecko-based browsers
+│   ├── icons/         # Extension toolbar and player action icons (16px, 48px, 128px)
+│   ├── rules/         # Declarative Net Request baseline rulesets (ads.json, tracking.json)
+│   ├── background.js  # Background script (alarms, filter updater, DNR manager)
+│   ├── content.css    # Styles for player buttons, speed sliders, tooltips & toasts
+│   ├── content.js     # Core content script (frame capture, speed slider, Ambient Pro, player UI)
+│   ├── cosmetic.css   # Baseline cosmetic element-hiding CSS for YouTube ad elements
+│   ├── filter_engine.js # Filter list parser & DNR converter engine
+│   ├── lists.json     # Filter list subscriptions (EasyList, AdGuard, GitHub)
+│   ├── main_world.js  # MAIN world script (pre-render player response sanitization)
+│   ├── manifest.json  # Firefox Manifest V3 configuration (gecko ID & Background scripts)
+│   ├── popup.css      # Styling for toolbar action popup
+│   ├── popup.html     # Toolbar action popup interface
+│   └── popup.js       # Filter status display and manual "Update now"
 │
 ├── .gitignore         # Prevents tracking of build artifacts and OS temporary files
 ├── LICENSE            # Apache License 2.0
-├── CHROMEWEBSTORE.md  # Chrome Developer Dashboard metadata, justifications & store descriptions
+├── CHROMEWEBSTORE.md  # Store listings, justifications & metadata descriptions
 ├── PRIVACY_POLICY.md  # Comprehensive bilingual privacy policy & on-device data handling rules
 ├── README.md          # Project documentation, architecture overview, and setup guide
 └── SECURITY.md        # Security policy, multi-layered architecture disclosures & reporting
@@ -79,36 +85,22 @@ Compatible with all major Chromium-based browsers: **Google Chrome, Brave, Micro
 
 ### <a name="InstallationUsage"></a> ⚙️ Installation & Usage
 
-### <a name="ForChromiumBasedBrowsers"></a> 🌐 For Chromium-Based Browsers (Chrome, Brave, Edge, Opera, Vivaldi)
+#### 🌐 For Chromium-Based Browsers (Chrome, Brave, Edge, Opera, Vivaldi)
 
-1. Open your Chromium-based browser and navigate to:
+1. Open your browser and navigate to the extensions page:
    - **Google Chrome / Brave / Opera / Vivaldi:** `chrome://extensions/`
    - **Microsoft Edge:** `edge://extensions/`
-
-2. Enable **Developer mode** (toggle switch located in the top-right corner).
-
+2. Enable **Developer mode** (toggle in the top-right corner).
 3. Click **Load unpacked**.
+4. Select the **`chromium`** directory from this repository.
+5. The extension is installed and ready to use!
 
-4. Select the project root directory containing `manifest.json`:
+#### 🦊 For Mozilla Firefox
 
-```text
-Youtube Advanced Features/
-├── icons/
-├── rules/
-├── background.js
-├── content.css
-├── content.js
-├── cosmetic.css
-├── filter_engine.js
-├── lists.json
-├── main_world.js
-├── manifest.json
-├── popup.css
-├── popup.html
-└── popup.js
-```
-
-5. The extension will be installed immediately and visible in your browser extensions toolbar.
+1. Open Firefox and navigate to `about:debugging#/runtime/this-firefox`.
+2. Click **Load Temporary Add-on...**.
+3. Navigate to the **`firefox`** folder in this repository and select `manifest.json`.
+4. The extension will be loaded and active on YouTube!
 
 
 

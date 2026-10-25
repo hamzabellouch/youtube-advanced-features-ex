@@ -1,0 +1,295 @@
+/* ---- Buttons inside the YouTube control bar ---- */
+.ytp-button.ytaf-btn {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  vertical-align: top;
+  opacity: 0.9;
+  cursor: pointer;
+}
+.ytp-button.ytaf-btn:hover { opacity: 1; }
+.ytp-button.ytaf-btn:focus-visible { outline: 2px solid #3ea6ff; outline-offset: 2px; }
+.ytaf-btn svg { width: 24px; height: 24px; fill: #fff; }
+
+/* ---- Fallback player tooltip styling ---- */
+.ytp-tooltip.ytaf-tooltip {
+  position: absolute;
+  z-index: 2050;
+  pointer-events: none;
+  background: rgba(28, 28, 28, 0.9);
+  border-radius: 8px;
+  padding: 5px 9px;
+  font: 500 12px "YouTube Sans", Roboto, Arial, sans-serif;
+  color: #fff;
+  white-space: nowrap;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+}
+
+/* ---- Tooltip text containing YTAF shortcut badge ---- */
+.ytp-tooltip-text:has(.ytaf-shortcut-badge) {
+  display: inline-flex !important;
+  align-items: center !important;
+  white-space: nowrap !important;
+}
+
+/* ---- Tooltip keyboard shortcut badge (scoped strictly to YTAF Frame button) ---- */
+.ytaf-shortcut-badge {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin-left: 8px !important;
+  padding: 0 5px !important;
+  min-width: 18px !important;
+  height: 18px !important;
+  box-sizing: border-box !important;
+  border: 1px solid rgba(255, 255, 255, 0.4) !important;
+  border-radius: 4px !important;
+  font-family: "YouTube Sans", Roboto, Arial, sans-serif !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  line-height: 1 !important;
+  text-transform: uppercase !important;
+  color: #fff !important;
+  vertical-align: middle !important;
+  flex-shrink: 0 !important;
+}
+
+/* ---- Toast ---- */
+.ytaf-toast {
+  position: absolute;
+  z-index: 2000;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 16px;
+  border-radius: 8px;
+  background: rgba(28, 28, 28, 0.92);
+  color: #fff;
+  font: 500 14px Roboto, Arial, sans-serif;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+.ytaf-toast.show { opacity: 1; }
+
+/* ---- Ad blocker toggle button ---- */
+.ytp-button.ytaf-ad-btn { opacity: 0.55; }
+.ytp-button.ytaf-ad-btn.on { opacity: 1; }
+.ytaf-ad-btn.on svg { fill: #ff4e45; }
+
+/* ---- Native YouTube Playback speed panel integration ---- */
+.ytaf-speed-panel-body {
+  padding: 14px 16px 16px;
+  box-sizing: border-box;
+  color: #f1f1f1;
+  font-family: "YouTube Sans", Roboto, Arial, sans-serif;
+  user-select: none;
+}
+
+.ytaf-speed-readout {
+  text-align: center;
+  font-size: 18px;
+  font-weight: 600;
+  color: #fff;
+  margin-bottom: 12px;
+  letter-spacing: 0.2px;
+}
+
+.ytaf-speed-slider-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.ytaf-speed-step-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  font-size: 20px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s ease;
+}
+
+.ytaf-speed-step-btn:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.ytaf-speed-range {
+  --ytaf-progress: 15.79%;
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(
+    to right,
+    #ffffff 0%,
+    #ffffff var(--ytaf-progress),
+    rgba(255, 255, 255, 0.25) var(--ytaf-progress),
+    rgba(255, 255, 255, 0.25) 100%
+  );
+  outline: none;
+  cursor: pointer;
+}
+
+.ytaf-speed-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+}
+
+.yt-adv-speed-pills-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.yt-adv-speed-pill-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+
+.yt-adv-speed-pill {
+  width: 100%;
+  height: 32px;
+  padding: 0 4px;
+  border-radius: 16px;
+  border: none;
+  background: rgba(255, 255, 255, 0.12);
+  color: #f1f1f1;
+  font-family: Roboto, Arial, sans-serif;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 32px;
+  text-align: center;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.yt-adv-speed-pill:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.yt-adv-speed-pill.active {
+  background: rgba(255, 255, 255, 0.32);
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.45);
+}
+
+.yt-adv-speed-normal-label {
+  margin-top: 5px;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.65);
+  font-family: Roboto, Arial, sans-serif;
+  pointer-events: none;
+}
+
+/* ---- Ambient Mode Pro Menu Item & Glow Engine ---- */
+.ytaf-ambient-pro-item .ytp-menuitem-icon svg,
+.ytaf-pip-item .ytp-menuitem-icon svg {
+  width: 24px;
+  height: 24px;
+  fill: #fff;
+}
+
+/* Proportional item height so all 8 items fit perfectly inside YouTube's native context menu box without scrollbars */
+.ytp-contextmenu .ytp-menuitem {
+  height: 34px !important;
+  min-height: 34px !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+.ytp-contextmenu .ytp-menuitem-label {
+  line-height: 34px !important;
+}
+
+.ytp-contextmenu .ytp-menuitem-icon {
+  height: 34px !important;
+  line-height: 34px !important;
+}
+
+/* Eliminate any scrollbar on the context menu */
+.ytp-contextmenu .ytp-panel,
+.ytp-contextmenu .ytp-panel-menu {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+.ytp-contextmenu .ytp-panel::-webkit-scrollbar,
+.ytp-contextmenu .ytp-panel-menu::-webkit-scrollbar,
+.ytp-contextmenu::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+.ytaf-pro-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  border-radius: 4px;
+  background: linear-gradient(135deg, #ff0055, #ff7700);
+  color: #fff;
+  vertical-align: middle;
+  box-shadow: 0 0 8px rgba(255, 0, 85, 0.45);
+}
+
+.ytaf-ambient-pro-canvas {
+  position: absolute;
+  inset: -8% -8%;
+  width: 116%;
+  height: 116%;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  filter: blur(75px) saturate(280%) contrast(135%) brightness(1.15);
+  transform: translate3d(0, 0, 0) scale(1.08);
+  will-change: opacity;
+  transition: opacity 0.6s ease;
+}
+
+.ytaf-ambient-pro-canvas.active {
+  opacity: 0.85;
+}
+
+/* Ensure the player sits cleanly above the Ambient Mode Pro canvas */
+html[data-ytaf-ambient-pro] #movie_player {
+  z-index: 1;
+}
+
+html[data-ytaf-ambient-pro] ytd-watch-flexy #player-container-outer,
+html[data-ytaf-ambient-pro] ytd-watch-flexy #player-container-inner,
+html[data-ytaf-ambient-pro] ytd-watch-flexy #player-container,
+html[data-ytaf-ambient-pro] ytd-watch-grid #player-container-outer,
+html[data-ytaf-ambient-pro] ytd-watch-grid #player-container-inner,
+html[data-ytaf-ambient-pro] ytd-watch-grid #player-container,
+html[data-ytaf-ambient-pro] #player-container-outer,
+html[data-ytaf-ambient-pro] #player-container-inner,
+html[data-ytaf-ambient-pro] #player-container {
+  overflow: visible !important;
+}

@@ -10,10 +10,12 @@ desktop.ini
 
 # Chrome & Build Artifacts (preventing internal/test files from leaking)
 _metadata/
+**/_metadata/
 dist/
 build/
 *.zip
 *.crx
+*.xpi
 *.pem
 *.log
 

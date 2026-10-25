@@ -4,8 +4,10 @@
  *  - daily update   -> downloads the filter lists in lists.json, keeps only the YouTube-related
  *                      rules, and applies them (network rules + hiding CSS). Rules are DATA only.
  */
-importScripts('filter_engine.js');
-const E = self.YTAFFilters;
+if (typeof importScripts === 'function') {
+  importScripts('filter_engine.js');
+}
+const E = (typeof self !== 'undefined' && self.YTAFFilters) || (typeof globalThis !== 'undefined' && globalThis.YTAFFilters);
 
 const SWITCH_KEY = 'ytaf_skipAds';
 const RULESETS = ['yt_ads', 'yt_tracking'];
