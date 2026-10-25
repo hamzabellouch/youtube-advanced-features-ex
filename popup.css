@@ -1,0 +1,127 @@
+:root {
+  color-scheme: light dark;
+  --bg: #181818;
+  --fg: #f1f1f1;
+  --card: #222222;
+  --card-border: rgba(255, 255, 255, 0.08);
+  --muted: #aaaaaa;
+  --accent: #ff0033;
+  --accent-hover: #e6002e;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #ffffff;
+    --fg: #0f0f0f;
+    --card: #f2f2f2;
+    --card-border: rgba(0, 0, 0, 0.06);
+    --muted: #606060;
+  }
+}
+
+body {
+  width: 300px;
+  margin: 0;
+  padding: 16px;
+  background: var(--bg);
+  color: var(--fg);
+  font: 13px/1.4 Roboto, Arial, sans-serif;
+  user-select: none;
+  transition: opacity 0.2s ease, filter 0.2s ease;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.header-logo {
+  width: 20px;
+  height: 20px;
+  display: block;
+  border-radius: 50%;
+}
+
+h1 {
+  font-size: 15px;
+  font-weight: 600;
+  margin: 0;
+  letter-spacing: 0.1px;
+}
+
+/* Inactive state on non-YouTube sites */
+body.inactive {
+  opacity: 0.55;
+  filter: grayscale(1);
+}
+
+body.inactive .capsule-btn {
+  pointer-events: none;
+  cursor: not-allowed;
+}
+
+/* ---- Card ---- */
+.card {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+}
+
+.line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.line strong {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+/* ---- Capsule Button ---- */
+.capsule-btn {
+  width: 100%;
+  margin-top: 12px;
+  padding: 9px 16px;
+  border: 0;
+  border-radius: 9999px;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.1s ease, opacity 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(255, 0, 51, 0.2);
+}
+
+.capsule-btn:hover {
+  background: var(--accent-hover);
+}
+
+.capsule-btn:active {
+  transform: scale(0.98);
+}
+
+.capsule-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+  transform: none;
+}
+
+.note {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.35;
+  margin: 0;
+  text-align: center;
+}

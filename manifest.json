@@ -1,0 +1,87 @@
+{
+  "manifest_version": 3,
+  "name": "YouTube Advanced Features",
+  "version": "0.4.1",
+  "description": "Extra YouTube player controls (save frame, speed up to 5x) plus a YouTube-only ad & tracker blocker.",
+  "permissions": [
+    "storage",
+    "unlimitedStorage",
+    "declarativeNetRequest",
+    "alarms",
+    "tabs",
+    "scripting"
+  ],
+  "host_permissions": [
+    "*://*.youtube.com/*",
+    "*://youtube.com/*",
+    "https://*.youtube-nocookie.com/*",
+    "https://*.youtubekids.com/*",
+    "https://easylist-downloads.adblockplus.org/*",
+    "https://raw.githubusercontent.com/*",
+    "https://filters.adtidy.org/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "yt_ads",
+        "enabled": true,
+        "path": "rules/ads.json"
+      },
+      {
+        "id": "yt_tracking",
+        "enabled": true,
+        "path": "rules/tracking.json"
+      }
+    ]
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.youtube.com/*",
+        "*://youtube.com/*"
+      ],
+      "css": [
+        "content.css",
+        "cosmetic.css"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "*://*.youtube.com/*",
+        "*://youtube.com/*"
+      ],
+      "js": [
+        "main_world.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "*://*.youtube.com/*",
+        "*://youtube.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_end"
+    }
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "YouTube Advanced Features",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16_gray.png",
+      "48": "icons/icon48_gray.png"
+    }
+  }
+}

@@ -1,0 +1,40 @@
+# Operating System Files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# Chrome & Build Artifacts (preventing internal/test files from leaking)
+_metadata/
+dist/
+build/
+*.zip
+*.crx
+*.pem
+*.log
+
+# Environment & Sensitive Credentials
+.env
+.env.*
+*.key
+*.cert
+*.pfx
+secrets.*
+credentials.*
+
+# Development & Editor Files
+package.ps1
+.vscode/
+.idea/
+*.swp
+*.swo
+*.sublime-project
+*.sublime-workspace
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
