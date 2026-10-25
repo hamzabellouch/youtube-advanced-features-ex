@@ -1,11 +1,11 @@
 {
   "manifest_version": 3,
   "name": "YouTube Advanced Features",
-  "version": "0.4.1",
+  "version": "1.0.0",
   "description": "Extra YouTube player controls (save frame, speed up to 5x) plus a YouTube-only ad & tracker blocker.",
   "browser_specific_settings": {
     "gecko": {
-      "id": "youtube-advanced-features@hamzabellouch",
+      "id": "youtube-advanced-features@tkno",
       "strict_min_version": "128.0"
     }
   },

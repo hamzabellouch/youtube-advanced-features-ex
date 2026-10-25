@@ -7,7 +7,7 @@ This document contains all metadata, permissions justifications, privacy disclos
 ## 1. Store Metadata
 
 - **Extension Name**: YouTube Advanced Features
-- **Version**: 0.4.1
+- **Version**: 1.0.0
 - **Manifest Version**: 3
 - **Category**: Productivity / Accessibility
 - **Primary Language**: English (United States)
