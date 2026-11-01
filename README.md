@@ -19,15 +19,14 @@ Compatible with all major Chromium-based browsers (**Google Chrome, Brave, Micro
   - Continuous precision speed slider with fine 0.05x micro-stepping and dedicated `-` / `+` incremental adjustment buttons.
   - 7 quick-access preset pills (`1.0x`, `1.25x`, `1.5x`, `2.0x`, `3.0x`, `4.0x`, `5.0x`) injected seamlessly into YouTube's native player settings menu.
   - Automatically persists your preferred playback speed across videos, page navigations, and browsing sessions via `chrome.storage.local`.
-- **Vivid Ambient Mode PRO (Ambilight Glow):**
-  - Supercharges YouTube's default ambient lighting with rich, dynamic color glow projected around the player container.
-  - Powered by a hardware-accelerated 25 FPS HTML5 Canvas render loop optimized for near 0% CPU overhead.
-  - Conveniently toggled via a custom "Ambient Mode PRO" switch inside the native YouTube player settings menu.
+- **Vivid Ambient Mode PRO (Ambilight Glow) for Videos & Shorts:**
+  - Supercharges YouTube's default ambient lighting with rich, dynamic color glow projected around both standard videos and vertical YouTube Shorts feeds.
+  - Powered by a hardware-accelerated 25 FPS HTML5 Canvas render loop dynamically adapting aspect ratio (16:9 for videos, 9:16 for Shorts) with near 0% CPU overhead.
+  - Seamlessly toggled via an "Ambient Mode PRO" switch directly inside the native YouTube player settings menu and the YouTube Shorts 3-dots action menu.
 - **Multi-Layered On-Device Ad & Tracker Blocker:**
   - **Layer 1 (Declarative Net Request Engine):** High-speed, network-level blocking of video pre-rolls, mid-rolls, and analytics beacons (`rules/ads.json` and `rules/tracking.json`) without reading user data.
   - **Layer 2 (Cosmetic Hiding CSS):** Dynamic element-hiding CSS injected at `document_start` to cleanly eliminate ad banners, promos, and sponsored video units (`cosmetic.css`).
   - **Layer 3 (Main-World Player Response Sanitization):** Injected directly into the `MAIN` execution context (`main_world.js`) to intercept and sanitize initial player responses (`ytInitialPlayerResponse`) and Innertube API payloads before playback begins, neutralizing anti-adblock detection prompts.
-  - **Layer 4 (Fast-Skip & Auto-Mute Safety Net):** Content-script watchdog that immediately mutes, fast-forwards, and automatically clicks "Skip Ad" if an ad stream ever slips through.
   - **One-Click Player Toggle:** Integrated skip/shield icon directly on the YouTube player control bar to toggle ad blocking ON or OFF at any moment.
 - **Automated Daily Filter List Updates:**
   - Service worker background alarm automatically fetches and compiles public open-source filter lists (EasyList, AdGuard, GitHub) every 24 hours.

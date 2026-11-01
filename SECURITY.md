@@ -6,8 +6,8 @@ The following versions of **YouTube Advanced Features** are currently supported 
 
 | Version | Supported |
 | -------- | --------- |
-| 1.0.x (latest release) | ✅ |
-| < 1.0.0 | ❌ |
+| 1.1.x (latest release) | ✅ |
+| < 1.1.0 | ❌ |
 
 ---
 
@@ -20,7 +20,7 @@ If you discover a security vulnerability, privacy issue, or unexpected behavior 
 Please ensure that:
 
 - The issue is reproducible on standard YouTube video pages.
-- You are using the latest supported version of **YouTube Advanced Features** (v1.0.0 or newer).
+- You are using the latest supported version of **YouTube Advanced Features** (v1.1.0 or newer).
 - The issue is not caused by unofficial modified builds, conflicting third-party extensions, or altered filter rules.
 
 ### How to Report
@@ -34,7 +34,7 @@ When submitting a report, please include:
 
 - Browser name and version (e.g., Chrome 130, Edge 130, Brave 1.71)
 - Operating system and version (e.g., Windows 11, macOS Sequoia, Ubuntu 24.04)
-- **YouTube Advanced Features** version (e.g., v1.0.0)
+- **YouTube Advanced Features** version (e.g., v1.1.0)
 - Steps to reproduce the issue
 - Target YouTube video URL where the issue occurred (if applicable)
 - Screenshots, logs, or console error messages (if available)

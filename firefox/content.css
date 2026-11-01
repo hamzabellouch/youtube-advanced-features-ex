@@ -293,3 +293,202 @@ html[data-ytaf-ambient-pro] #player-container-inner,
 html[data-ytaf-ambient-pro] #player-container {
   overflow: visible !important;
 }
+
+/* ---- Shorts Ambient Mode Pro Popup Menu Item ---- */
+.ytaf-ambient-pro-shorts-item {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  min-height: 38px !important;
+  height: 38px !important;
+  padding: 0 16px !important;
+  cursor: pointer !important;
+  user-select: none !important;
+  font-family: "Roboto", "Arial", sans-serif !important;
+  font-size: 14px !important;
+  color: var(--yt-spec-text-primary, #f1f1f1) !important;
+  transition: background-color 0.15s ease !important;
+  outline: none !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  clear: both !important;
+  flex-shrink: 0 !important;
+}
+
+.ytaf-ambient-pro-shorts-item:hover,
+.ytaf-ambient-pro-shorts-item:focus-visible {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+.ytaf-ambient-pro-shorts-item .ytaf-shorts-icon {
+  width: 24px !important;
+  height: 24px !important;
+  margin-inline-end: 16px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+}
+
+.ytaf-ambient-pro-shorts-item .ytaf-shorts-icon svg {
+  width: 20px !important;
+  height: 20px !important;
+  fill: currentColor !important;
+}
+
+.ytaf-ambient-pro-shorts-item .ytaf-shorts-label {
+  flex: 1 1 auto !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  font-weight: 400 !important;
+}
+
+.ytaf-ambient-pro-shorts-item .ytaf-shorts-toggle {
+  display: flex !important;
+  align-items: center !important;
+  margin-inline-start: 12px !important;
+  flex-shrink: 0 !important;
+}
+
+.ytaf-ambient-pro-shorts-item .ytaf-shorts-toggle-track {
+  width: 36px !important;
+  height: 20px !important;
+  border-radius: 10px !important;
+  background-color: rgba(255, 255, 255, 0.25) !important;
+  position: relative !important;
+  transition: background 0.25s ease, box-shadow 0.25s ease !important;
+  cursor: pointer !important;
+}
+
+.ytaf-ambient-pro-shorts-item.active .ytaf-shorts-toggle-track,
+.ytaf-ambient-pro-shorts-item[aria-checked="true"] .ytaf-shorts-toggle-track {
+  background: linear-gradient(135deg, #ff0055, #ff7700) !important;
+  box-shadow: 0 0 8px rgba(255, 0, 85, 0.45) !important;
+}
+
+.ytaf-ambient-pro-shorts-item .ytaf-shorts-toggle-knob {
+  width: 14px !important;
+  height: 14px !important;
+  border-radius: 50% !important;
+  background-color: #ffffff !important;
+  position: absolute !important;
+  top: 3px !important;
+  left: 3px !important;
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.25s ease !important;
+}
+
+.ytaf-ambient-pro-shorts-item.active .ytaf-shorts-toggle-knob,
+.ytaf-ambient-pro-shorts-item[aria-checked="true"] .ytaf-shorts-toggle-knob {
+  transform: translateX(16px) !important;
+  background-color: #ffffff !important;
+}
+
+/* RTL Support */
+[dir="rtl"] .ytaf-ambient-pro-shorts-item .ytaf-shorts-toggle-knob {
+  left: auto !important;
+  right: 3px !important;
+}
+
+[dir="rtl"] .ytaf-ambient-pro-shorts-item.active .ytaf-shorts-toggle-knob,
+[dir="rtl"] .ytaf-ambient-pro-shorts-item[aria-checked="true"] .ytaf-shorts-toggle-knob {
+  transform: translateX(-16px) !important;
+}
+
+/* ---- Shorts Ambient Canvas Styling ---- */
+.ytaf-ambient-pro-canvas.ytaf-ambient-pro-shorts {
+  position: absolute !important;
+  top: 50% !important;
+  left: 50% !important;
+  transform: translate3d(-50%, -50%, 0) scale(1.12) !important;
+  width: 130% !important;
+  height: 110% !important;
+  filter: blur(85px) saturate(300%) contrast(140%) brightness(1.2) !important;
+  border-radius: 28px !important;
+  pointer-events: none !important;
+  z-index: 0 !important;
+}
+
+.ytaf-ambient-pro-canvas.ytaf-ambient-pro-shorts.active {
+  opacity: 0.9 !important;
+}
+
+/* Ensure Shorts containers allow ambient glow to spread out smoothly without breaking feed scroll */
+html[data-ytaf-ambient-pro] ytd-reel-video-renderer #container,
+html[data-ytaf-ambient-pro] #shorts-cinematic-container {
+  overflow: visible !important;
+}
+
+/* Ensure Shorts 3-dots popup menu is scrollable so all buttons and options remain easily accessible */
+tp-yt-iron-dropdown {
+  max-height: 82vh !important;
+  overflow: visible !important;
+}
+
+tp-yt-iron-dropdown #contentWrapper {
+  max-height: 82vh !important;
+  overflow: visible !important;
+}
+
+ytd-menu-popup-renderer {
+  max-height: 80vh !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+}
+
+ytd-menu-popup-renderer tp-yt-paper-listbox,
+ytd-menu-popup-renderer #items {
+  max-height: 78vh !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  overscroll-behavior: contain !important;
+  scrollbar-width: thin !important;
+  scrollbar-color: rgba(255, 255, 255, 0.35) transparent !important;
+}
+
+ytd-menu-popup-renderer tp-yt-paper-listbox::-webkit-scrollbar,
+ytd-menu-popup-renderer #items::-webkit-scrollbar {
+  width: 6px !important;
+}
+
+ytd-menu-popup-renderer tp-yt-paper-listbox::-webkit-scrollbar-track,
+ytd-menu-popup-renderer #items::-webkit-scrollbar-track {
+  background: transparent !important;
+}
+
+ytd-menu-popup-renderer tp-yt-paper-listbox::-webkit-scrollbar-thumb,
+ytd-menu-popup-renderer #items::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.35) !important;
+  border-radius: 3px !important;
+}
+
+ytd-menu-popup-renderer tp-yt-paper-listbox::-webkit-scrollbar-thumb:hover,
+ytd-menu-popup-renderer #items::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.55) !important;
+}
+
+/* Ensure all popup menu items have consistent compact height */
+ytd-menu-popup-renderer ytd-menu-service-item-renderer,
+ytd-menu-popup-renderer ytd-toggle-menu-service-item-renderer,
+ytd-menu-popup-renderer tp-yt-paper-item,
+.ytaf-ambient-pro-shorts-item {
+  min-height: 38px !important;
+  height: 38px !important;
+  box-sizing: border-box !important;
+}
+
+/* Ensure Shorts player and overlay sit cleanly above the canvas */
+html[data-ytaf-ambient-pro] ytd-reel-video-renderer #player-container,
+html[data-ytaf-ambient-pro] ytd-reel-video-renderer .player-container,
+html[data-ytaf-ambient-pro] ytd-reel-video-renderer #shorts-player,
+html[data-ytaf-ambient-pro] ytd-reel-video-renderer .html5-video-player {
+  z-index: 1 !important;
+}
+
+html[data-ytaf-ambient-pro] ytd-reel-video-renderer #overlay {
+  z-index: 2 !important;
+}

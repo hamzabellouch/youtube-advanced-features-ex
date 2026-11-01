@@ -27,13 +27,47 @@
   // ------------------------------------------------------------------
   // Helpers
   // ------------------------------------------------------------------
-  const getPlayer = () =>
-    document.getElementById('movie_player') ||
-    document.querySelector('.html5-video-player');
+  const getPlayer = () => {
+    if (location.pathname.startsWith('/shorts')) {
+      const activeReel =
+        document.querySelector('ytd-reel-video-renderer[is-active]') ||
+        document.querySelector('ytd-reel-video-renderer');
+      if (activeReel) {
+        const p =
+          activeReel.querySelector('#player-container') ||
+          activeReel.querySelector('.player-container') ||
+          activeReel.querySelector('#shorts-player') ||
+          activeReel.querySelector('.html5-video-player');
+        if (p) return p;
+      }
+    }
+    return (
+      document.getElementById('movie_player') ||
+      document.querySelector('.html5-video-player')
+    );
+  };
 
-  const getVideo = () =>
-    document.querySelector('video.html5-main-video') ||
-    document.querySelector('video');
+  const getVideo = () => {
+    if (location.pathname.startsWith('/shorts')) {
+      const activeReel =
+        document.querySelector('ytd-reel-video-renderer[is-active]') ||
+        document.querySelector('ytd-reel-video-renderer');
+      if (activeReel) {
+        const v = activeReel.querySelector('video');
+        if (v) return v;
+      }
+      const shortsVideos = Array.from(
+        document.querySelectorAll('ytd-shorts video, ytd-reel-video-renderer video')
+      );
+      const playing = shortsVideos.find((v) => !v.paused && !v.ended);
+      if (playing) return playing;
+      if (shortsVideos.length > 0) return shortsVideos[0];
+    }
+    return (
+      document.querySelector('video.html5-main-video') ||
+      document.querySelector('video')
+    );
+  };
 
   const clamp = (v) => Math.min(MAX_SPEED, Math.max(MIN_SPEED, v));
   const round2 = (v) => Math.round(v * 100) / 100;
@@ -435,11 +469,17 @@
     const t = (text || '').trim().toLowerCase();
     return (
       t.includes('ambient') ||
-      t.includes('المحيطي') ||
       t.includes('ambiant') ||
+      t.includes('ambiance') ||
+      t.includes('cinemat') ||
       t.includes('ambiente') ||
+      t.includes('محيط') ||
+      t.includes('المحيطي') ||
+      t.includes('سينمائ') ||
       t.includes('kinobeleuchtung') ||
       t.includes('фоновая подсветка') ||
+      t.includes('синема') ||
+      t.includes('кино') ||
       t.includes('シネマティック') ||
       t.includes('微光') ||
       t.includes('ortam')
@@ -584,37 +624,85 @@
   // ------------------------------------------------------------------
   // Feature 2.5: Ambient Mode Pro (Dynamic vivid Ambilight glow)
   // ------------------------------------------------------------------
-  function ensureAmbientCanvas() {
-    const player = getPlayer();
-    if (!player) return null;
+  function mountAmbientCanvas(host, isShorts, isDedicatedCinematic) {
+    if (!ambientCanvas || !host) return;
+    if (isDedicatedCinematic) {
+      host.appendChild(ambientCanvas);
+    } else if (isShorts) {
+      const playerContainer = host.querySelector(
+        '#player-container, .player-container, #shorts-player, .html5-video-player'
+      );
+      if (playerContainer && playerContainer.parentElement === host) {
+        host.insertBefore(ambientCanvas, playerContainer);
+      } else {
+        host.prepend(ambientCanvas);
+      }
+    } else if (host.parentElement) {
+      host.parentElement.insertBefore(ambientCanvas, host);
+    } else {
+      host.prepend(ambientCanvas);
+    }
+  }
 
-    // Use YouTube's dedicated cinematic container if present, or mount behind player container
-    const cinematic = document.getElementById('cinematic-container');
-    const playerOuter = document.getElementById('player-container-outer');
-    const playerInner = document.getElementById('player-container-inner');
-    const host = cinematic || playerOuter || playerInner || player.parentElement;
+  function ensureAmbientCanvas() {
+    const isShorts = location.pathname.startsWith('/shorts');
+    let host = null;
+    let isDedicatedCinematic = false;
+
+    if (isShorts) {
+      const video = getVideo();
+      const activeReel =
+        (video && video.closest('ytd-reel-video-renderer')) ||
+        document.querySelector('ytd-reel-video-renderer[is-active]') ||
+        document.querySelector('ytd-reel-video-renderer');
+
+      if (activeReel) {
+        const cinematic =
+          activeReel.querySelector('#shorts-cinematic-container') ||
+          activeReel.querySelector('#cinematic-container') ||
+          activeReel.querySelector('#cinematics') ||
+          document.getElementById('shorts-cinematic-container') ||
+          document.getElementById('cinematic-container');
+
+        if (cinematic) {
+          host = cinematic;
+          isDedicatedCinematic = true;
+        } else {
+          host = activeReel.querySelector('#container') || activeReel;
+        }
+      }
+    }
+
+    if (!host) {
+      const player = getPlayer();
+      if (!player) return null;
+      const cinematic = document.getElementById('cinematic-container');
+      const playerOuter = document.getElementById('player-container-outer');
+      const playerInner = document.getElementById('player-container-inner');
+      if (cinematic) {
+        host = cinematic;
+        isDedicatedCinematic = true;
+      } else {
+        host = playerOuter || playerInner || player.parentElement;
+      }
+    }
 
     if (!host) return null;
 
     if (!ambientCanvas || !ambientCanvas.isConnected) {
       ambientCanvas = document.createElement('canvas');
       ambientCanvas.className = 'ytaf-ambient-pro-canvas';
-      ambientCanvas.width = 64;
-      ambientCanvas.height = 36;
+      ambientCanvas.width = isShorts ? 36 : 64;
+      ambientCanvas.height = isShorts ? 64 : 36;
       // Use alpha: true to avoid default opaque black canvas rendering
       ambientCtx = ambientCanvas.getContext('2d', { alpha: true });
 
-      if (cinematic) {
-        cinematic.appendChild(ambientCanvas);
-      } else if (host.parentElement) {
-        host.parentElement.insertBefore(ambientCanvas, host);
-      } else {
-        host.prepend(ambientCanvas);
-      }
-    } else if (cinematic && ambientCanvas.parentElement !== cinematic) {
-      cinematic.appendChild(ambientCanvas);
+      mountAmbientCanvas(host, isShorts, isDedicatedCinematic);
+    } else if (ambientCanvas.parentElement !== host) {
+      mountAmbientCanvas(host, isShorts, isDedicatedCinematic);
     }
 
+    ambientCanvas.classList.toggle('ytaf-ambient-pro-shorts', isShorts);
     ambientCanvas.classList.toggle('active', Boolean(ambientProEnabled));
     return ambientCanvas;
   }
@@ -652,6 +740,15 @@
       return;
     }
 
+    // Adapt canvas aspect ratio to video orientation (Shorts vertical vs Standard landscape)
+    const isVertical = video.videoHeight > video.videoWidth;
+    const targetW = isVertical ? 36 : 64;
+    const targetH = isVertical ? 64 : 36;
+    if (canvas.width !== targetW || canvas.height !== targetH) {
+      canvas.width = targetW;
+      canvas.height = targetH;
+    }
+
     // ~25 FPS is smooth for ambient light while keeping CPU usage near 0%
     if (ts - lastAmbientDraw < 40) return;
     lastAmbientDraw = ts;
@@ -680,6 +777,12 @@
     // Sync menu item toggle state if settings menu is open
     document.querySelectorAll('.ytaf-ambient-pro-item').forEach((item) => {
       item.setAttribute('aria-checked', ambientProEnabled ? 'true' : 'false');
+    });
+
+    // Sync Shorts popup menu item toggle state
+    document.querySelectorAll('.ytaf-ambient-pro-shorts-item').forEach((item) => {
+      item.setAttribute('aria-checked', ambientProEnabled ? 'true' : 'false');
+      item.classList.toggle('active', Boolean(ambientProEnabled));
     });
 
     if (ambientProEnabled) {
@@ -762,6 +865,168 @@
       if (nativeAmbientItem.nextElementSibling !== proItem) {
         nativeAmbientItem.insertAdjacentElement('afterend', proItem);
       }
+    });
+  }
+
+  function findShortsNativeAmbientRow() {
+    // 1. Gather all listboxes or item containers inside open popup renderers
+    const containers = Array.from(
+      document.querySelectorAll(
+        'ytd-menu-popup-renderer tp-yt-paper-listbox, ' +
+        'tp-yt-iron-dropdown tp-yt-paper-listbox, ' +
+        'ytd-popup-container tp-yt-paper-listbox, ' +
+        'tp-yt-paper-listbox#items, ' +
+        'ytd-menu-popup-renderer #items, ' +
+        'ytd-menu-popup-renderer'
+      )
+    ).filter((c) => {
+      if (!c.isConnected) return false;
+      const dropdown = c.closest('tp-yt-iron-dropdown');
+      if (dropdown) {
+        if (dropdown.hasAttribute('aria-hidden') && dropdown.getAttribute('aria-hidden') === 'true') {
+          return false;
+        }
+        if (dropdown.style.display === 'none' || dropdown.style.visibility === 'hidden') {
+          return false;
+        }
+      }
+      return true;
+    });
+
+    for (const container of containers) {
+      const listbox =
+        container.querySelector('tp-yt-paper-listbox, #items') ||
+        (container.tagName && container.tagName.toLowerCase().includes('listbox') ? container : null);
+      const targetParent = listbox || container;
+
+      // Helper to ensure we return a direct child of targetParent
+      const toDirectChild = (el) => {
+        if (!el) return null;
+        let curr = el;
+        while (curr && curr.parentElement && curr.parentElement !== targetParent) {
+          curr = curr.parentElement;
+        }
+        return curr && curr.parentElement === targetParent ? curr : el;
+      };
+
+      // Strategy 1: Find by toggle button. In YouTube Shorts 3-dots popup, Ambient mode is the UNIQUE item with a toggle switch.
+      const toggle = container.querySelector(
+        'tp-yt-paper-toggle-button, paper-toggle-button, #toggle, [role="switch"]'
+      );
+      if (toggle) {
+        const itemRow = toggle.closest(
+          'ytd-menu-service-item-renderer, ytd-toggle-menu-service-item-renderer, tp-yt-paper-item'
+        );
+        const resolved = toDirectChild(itemRow || toggle);
+        if (resolved && !resolved.classList.contains('ytaf-ambient-pro-shorts-item')) {
+          return resolved;
+        }
+      }
+
+      // Strategy 2: Look at yt-formatted-string label elements within individual items
+      const labels = Array.from(
+        container.querySelectorAll('yt-formatted-string, #label, .yt-formatted-string, span')
+      );
+      for (const lbl of labels) {
+        const txt = (lbl.textContent || lbl.innerText || '').trim();
+        if (isAmbientText(txt)) {
+          const itemRow = lbl.closest(
+            'ytd-menu-service-item-renderer, ytd-toggle-menu-service-item-renderer, tp-yt-paper-item'
+          );
+          const resolved = toDirectChild(itemRow || lbl);
+          if (resolved && !resolved.classList.contains('ytaf-ambient-pro-shorts-item')) {
+            return resolved;
+          }
+        }
+      }
+
+      // Strategy 3: Check direct children of the list container
+      const cleanChildren = Array.from(targetParent.children || []).filter(
+        (c) => !c.classList.contains('ytaf-ambient-pro-shorts-item')
+      );
+      for (const child of cleanChildren) {
+        const txt = (child.innerText || child.textContent || '').trim();
+        if (isAmbientText(txt)) {
+          return child;
+        }
+      }
+
+      // Strategy 4: Fallback to Row 3 (index 2) if first rows match standard Shorts menu
+      if (cleanChildren.length >= 3) {
+        const firstTwoText = (cleanChildren[0].textContent + ' ' + cleanChildren[1].textContent).toLowerCase();
+        if (
+          firstTwoText.includes('description') ||
+          firstTwoText.includes('playlist') ||
+          firstTwoText.includes('وصف') ||
+          firstTwoText.includes('قائمة')
+        ) {
+          return cleanChildren[2];
+        }
+      }
+    }
+
+    return null;
+  }
+
+  function injectShortsAmbientProItem() {
+    const nativeRow = findShortsNativeAmbientRow();
+    if (!nativeRow) return;
+
+    const parentList = nativeRow.parentElement;
+    if (!parentList) return;
+
+    let proItem = parentList.querySelector('.ytaf-ambient-pro-shorts-item');
+    if (!proItem) {
+      proItem = el('div', 'style-scope ytd-menu-popup-renderer ytaf-ambient-pro-shorts-item');
+      proItem.setAttribute('role', 'menuitemcheckbox');
+      proItem.setAttribute('tabindex', '0');
+
+      const iconWrap = el('div', 'ytaf-shorts-icon');
+      iconWrap.appendChild(svgIcon(AMBIENT_PRO_PATH));
+
+      const labelWrap = el('div', 'ytaf-shorts-label');
+      const isAr =
+        document.documentElement.lang?.startsWith('ar') ||
+        document.dir === 'rtl' ||
+        /[\u0600-\u06FF]/.test(nativeRow.textContent || '');
+      const labelText = isAr ? 'الوضع المحيطي ' : 'Ambient mode ';
+      const titleSpan = el('span', '', labelText);
+      const badgeSpan = el('span', 'ytaf-pro-badge', 'PRO');
+      labelWrap.append(titleSpan, badgeSpan);
+
+      const toggleWrap = el('div', 'ytaf-shorts-toggle');
+      const track = el('div', 'ytaf-shorts-toggle-track');
+      const knob = el('div', 'ytaf-shorts-toggle-knob');
+      track.appendChild(knob);
+      toggleWrap.appendChild(track);
+
+      proItem.append(iconWrap, labelWrap, toggleWrap);
+
+      const handleToggle = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        toggleAmbientPro();
+      };
+
+      proItem.addEventListener('click', handleToggle);
+      proItem.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          handleToggle(e);
+        }
+      });
+    }
+
+    proItem.setAttribute('aria-checked', ambientProEnabled ? 'true' : 'false');
+    proItem.classList.toggle('active', Boolean(ambientProEnabled));
+
+    // Ensure it sits directly after the native ambient row
+    if (nativeRow.nextElementSibling !== proItem) {
+      nativeRow.insertAdjacentElement('afterend', proItem);
+    }
+
+    // Clean up any extraneous duplicate items in the list
+    parentList.querySelectorAll('.ytaf-ambient-pro-shorts-item').forEach((item) => {
+      if (item !== proItem) item.remove();
     });
   }
 
@@ -1030,6 +1295,7 @@
     }
     bindVideo();
     scanSettingsPanels();
+    injectShortsAmbientProItem();
     injectPipContextMenuItem();
   }
 
@@ -1125,6 +1391,13 @@
     setTimeout(injectPipContextMenuItem, 150);
   }, { capture: true, passive: true });
 
+  ['click', 'pointerdown', 'mousedown', 'keydown'].forEach((evType) => {
+    document.addEventListener(evType, () => {
+      requestAnimationFrame(injectShortsAmbientProItem);
+      [15, 45, 90, 180, 320, 600, 1000].forEach((ms) => setTimeout(injectShortsAmbientProItem, ms));
+    }, { capture: true, passive: true });
+  });
+
   function setupObserver() {
     const target = document.documentElement || document.body;
     if (target) {
@@ -1170,12 +1443,20 @@
       }
       restoreAudioIfNeeded();
 
+      // Check if video instance changed (e.g. user scrolled to next Short)
+      const currentVideo = getVideo();
+      if (currentVideo && currentVideo !== boundVideo) {
+        bindVideo();
+      }
+
       if (ambientProEnabled) {
         const v = getVideo();
         if (v && !v.paused && !v.ended && !ambientRaf) {
           startAmbientLoop();
         }
       }
+
+      injectShortsAmbientProItem();
     }
   }, 500);
 

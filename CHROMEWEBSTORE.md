@@ -7,7 +7,7 @@ This document contains all metadata, permissions justifications, privacy disclos
 ## 1. Store Metadata
 
 - **Extension Name**: YouTube Advanced Features
-- **Version**: 1.0.0
+- **Version**: 1.1.0
 - **Manifest Version**: 3
 - **Category**: Productivity / Accessibility
 - **Primary Language**: English (United States)
@@ -32,10 +32,10 @@ KEY FEATURES:
 - Quick preset buttons (1.0x, 1.25x, 1.5x, 2x, 3x, 4x, 5x) directly inside the native YouTube settings menu.
 - Remembers your chosen speed across videos and sessions automatically.
 
-✨ Ambient Mode PRO (Vivid Ambilight Glow)
-- Supercharges YouTube's ambient lighting with vibrant, rich colors that dynamically illuminate the area around the video player.
-- Optimized 25 FPS hardware-accelerated render loop that maintains near 0% CPU impact.
-- Integrated seamlessly as a toggle in the player settings menu.
+✨ Ambient Mode PRO (Vivid Ambilight Glow for Videos & Shorts)
+- Supercharges YouTube's ambient lighting with vibrant, rich colors that dynamically illuminate the area around the video player and Shorts feed.
+- Optimized 25 FPS hardware-accelerated render loop that maintains near 0% CPU impact and adapts dynamically to vertical 9:16 Shorts and landscape videos.
+- Integrated seamlessly as a toggle in both the player settings menu and the YouTube Shorts action menu.
 
 🛡️ Clean On-Device Ad & Tracker Blocker
 - Blocks intrusive video pre-rolls, mid-rolls, banners, and tracking scripts.

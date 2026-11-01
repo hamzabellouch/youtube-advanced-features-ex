@@ -11,8 +11,9 @@
   const YT_DOMAINS = new Set(['youtube.com', 'www.youtube.com', 'youtube-nocookie.com',
     'www.youtube-nocookie.com', 'youtubekids.com', 'www.youtubekids.com']);
   const YT_INITIATORS = ['youtube.com', 'youtube-nocookie.com', 'youtubekids.com'];
-  const YT_HOST_RE = /(?:^|[|/.:@])(?:[a-z0-9-]+\.)*(?:youtube\.com|youtube-nocookie\.com|youtubekids\.com|ytimgg\.com|youtubeintro\.online)(?![a-z0-9-])/;
-  const PREFILTER_RE = /youtube|ytimg/i;
+  const YT_HOST_RE = /(?:^|[|/.:@])(?:[a-z0-9-]+\.)*(?:youtube\.com|youtube-nocookie\.com|youtubekids\.com|ytimg\.com|youtubeintro\.online)(?![a-z0-9-])/i;
+  const AD_NETWORK_RE = /(?:^|[|/.:@])(?:[a-z0-9-]+\.)*(?:doubleclick\.net|googleads|googlesyndication\.com|googleadservices\.com|adservice\.google\.)(?![a-z0-9-])/i;
+  const PREFILTER_RE = /youtube|ytimg|doubleclick|googleads|googlesyndication|googleadservices|adservice\.google/i;
 
   // Rules deliberately NOT imported - safety guard to prevent breaking YouTube video playback
   const NETWORK_SKIP = [
@@ -107,7 +108,7 @@
     }
 
     if (!pattern) return { why: 'empty pattern' };
-    if (!YT_HOST_RE.test(pattern) && !(domains && domains.some((d) => YT_DOMAINS.has(d)))) {
+    if (!YT_HOST_RE.test(pattern) && !AD_NETWORK_RE.test(pattern) && !(domains && domains.some((d) => YT_DOMAINS.has(d)))) {
       return { why: 'not YouTube-related' };
     }
     for (const [needle, why] of NETWORK_SKIP) if (line.includes(needle)) return { why: 'skipped: ' + why };
@@ -132,6 +133,7 @@
       delete cond.urlFilter;
       cond.regexFilter = abpToRegex(pattern, removeparam);
       cond.resourceTypes = ['main_frame', 'sub_frame'];
+      cond.initiatorDomains = initiators;
       return {
         rule: {
           priority: 1,
