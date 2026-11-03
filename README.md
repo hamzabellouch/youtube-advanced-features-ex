@@ -2,7 +2,8 @@
 
 A modern, lightweight, and high-performance browser extension that enhances your YouTube watching experience—featuring one-click high-resolution frame capture, precision playback speed controls (0.25x up to 5.0x), dynamic hardware-accelerated Ambient Mode Pro, and a multi-layered on-device ad & tracker blocker.
 
-<img width="2730" height="1536" alt="Youtube Advanced Features" src="https://github.com/user-attachments/assets/4e9c9d44-d6cf-4d8a-9a98-30d37ee37ad9" />
+<img width="2752" height="1536" alt="youtube-advanced-features" src="https://github.com/user-attachments/assets/9ed2517e-d3b6-4dbe-9437-3bf99c1323ba" />
+
 
 Compatible with all major Chromium-based browsers (**Google Chrome, Brave, Microsoft Edge, Opera, Vivaldi**) and **Mozilla Firefox** (and Gecko-based browsers).
 
