@@ -2,8 +2,7 @@
  * Filter engine: turns ABP / AdGuard / uBlock filter-list lines into
  *   - Chrome declarativeNetRequest rules
  *   - CSS element-hiding selectors
- * Only rules that target YouTube are kept. Used by background.js (daily update) and by
- * tools/build_baseline.js (offline baseline). Works in a service worker and in Node.
+ * Only rules that target YouTube are kept. Used by background.js (daily update). Works in a service worker and in Node.
  */
 (function (root) {
   'use strict';
@@ -12,8 +11,7 @@
     'www.youtube-nocookie.com', 'youtubekids.com', 'www.youtubekids.com']);
   const YT_INITIATORS = ['youtube.com', 'youtube-nocookie.com', 'youtubekids.com'];
   const YT_HOST_RE = /(?:^|[|/.:@])(?:[a-z0-9-]+\.)*(?:youtube\.com|youtube-nocookie\.com|youtubekids\.com|ytimg\.com|youtubeintro\.online)(?![a-z0-9-])/i;
-  const AD_NETWORK_RE = /(?:^|[|/.:@])(?:[a-z0-9-]+\.)*(?:doubleclick\.net|googleads|googlesyndication\.com|googleadservices\.com|adservice\.google\.)(?![a-z0-9-])/i;
-  const PREFILTER_RE = /youtube|ytimg|doubleclick|googleads|googlesyndication|googleadservices|adservice\.google/i;
+  const PREFILTER_RE = /youtube|ytimg|youtubeintro/i;
 
   // Rules deliberately NOT imported - safety guard to prevent breaking YouTube video playback
   const NETWORK_SKIP = [
@@ -31,6 +29,16 @@
     ['/youtubei/v1/player', 'can break core video player response and streaming data'],
     ['videoplayback', 'core video/audio stream URL'],
     ['googlevideo.com', 'core video media hosting domain'],
+    ['doubleclick.net', 'canary: network-blocking doubleclick triggers YouTube anti-adblock detection strikes'],
+    ['googleads', 'canary: ad network tripwire'],
+    ['googlesyndication.com', 'canary: pagead2 tripwire'],
+    ['googleadservices.com', 'canary: tripwire endpoint'],
+    ['adservice.google', 'canary: tripwire endpoint'],
+    ['googletagservices.com', 'canary: tripwire endpoint'],
+    ['fcmatch.youtube.com', 'canary: funding choices tripwire'],
+    ['/pagead/', 'canary: ad script tripwire'],
+    ['/api/stats/ads', 'canary: telemetry tripwire'],
+    ['ad_status.js', 'canary: anti-adblock detection file'],
   ];
 
   const TYPE_MAP = {
@@ -40,13 +48,16 @@
   };
 
   const EXT_PSEUDO = [':-abp-', ':contains(', ':has-text(', ':xpath(', ':upward(', ':matches-css',
-    ':nth-ancestor(', ':remove(', ':style(', ':min-text-length(', ':watch-attr(', ':if(', ':if-not(', '+js('];
+    ':matches-attr(', ':matches-property(', ':matches-path(', ':matches-media(',
+    ':nth-ancestor(', ':remove(', ':remove-attr(', ':remove-class(', ':style(',
+    ':min-text-length(', ':watch-attr(', ':if(', ':if-not(', ':others(', '[-ext-', '+js('];
 
   const COSMETIC_PREFIX = 'html:not([data-ytaf-adblock="off"]) ';
   const COSMETIC_RE = /^([^#\s]*)(#@#|#\?#|##)(.+)$/;
 
-  // Python's re.escape() character set (kept identical so both implementations agree)
-  const escapeRe = (ch) => ('()[]{}?*+-|^$\\.&~# \t\n\r\v\f'.includes(ch) ? '\\' + ch : ch);
+  // Escape regex metacharacters safely for both Google RE2 (Chrome DNR) and JS RegExp
+  const RE_META = new Set('()[]{}?*+|^$.\\');
+  const escapeRe = (ch) => (RE_META.has(ch) ? '\\' + ch : ch);
 
   function abpToRegex(pattern, param) {
     let out = '';
@@ -54,14 +65,21 @@
     if (pattern.startsWith('||')) { out = '^https?://([^/?#]*\\.)?'; i = 2; }
     else if (pattern.startsWith('|')) { out = '^'; i = 1; }
     const tail = pattern.endsWith('|');
-    const body = tail ? pattern.slice(i, -1) : pattern.slice(i);
+    let body = tail ? pattern.slice(i, -1) : pattern.slice(i);
+    if (body.endsWith('^')) {
+      body = body.slice(0, -1);
+    }
     for (const ch of body) {
       if (ch === '*') out += '.*';
       else if (ch === '^') out += '([/?&:#]|$)';
       else out += escapeRe(ch);
     }
-    if (tail) out += '$';
-    if (!pattern.includes(param + '=')) out += '.*[?&]' + [...param].map(escapeRe).join('') + '=';
+    if (!pattern.includes(param + '=')) {
+      if (tail) return null;
+      out += '([/?#].*)?[?&]' + [...param].map(escapeRe).join('') + '=';
+    } else if (tail) {
+      out += '$';
+    }
     return out;
   }
 
@@ -71,7 +89,7 @@
     const allow = line.startsWith('@@');
     if (allow) line = line.slice(2);
     if (line.startsWith('/') && line.endsWith('/')) return { why: 'regex pattern' };
-    if (line.includes('$$') || (line.split('$', 1)[0].includes('#') && /#[@?$%]*#/.test(line))) {
+    if (line.includes('$$') || (line.split('$', 1)[0].includes('#') && /#[@?$%^]*#/.test(line))) {
       return { why: 'HTML/script filtering rule' };
     }
 
@@ -101,39 +119,68 @@
       if (base === 'third-party' || base === '3p') domainType = neg ? 'firstParty' : 'thirdParty';
       else if (base === 'first-party' || base === '1p') domainType = neg ? 'thirdParty' : 'firstParty';
       else if (TYPE_MAP[base]) (neg ? exclTypes : types).push(TYPE_MAP[base]);
-      else if (base === 'match-case') matchCase = true;
-      else if (base === 'domain') domains = val.split('|');
-      else if (base === 'removeparam' && /^[A-Za-z0-9_]+$/.test(val)) removeparam = val;
-      else return { why: 'unsupported option $' + base };
+      else if (base === 'match-case' && !neg) matchCase = true;
+      else if (base === 'domain' && !neg) domains = val.split('|');
+      else if (base === 'removeparam' && !neg && /^[A-Za-z0-9_]+$/.test(val)) removeparam = val;
+      else return { why: 'unsupported option $' + (neg ? '~' : '') + base };
     }
 
     if (!pattern) return { why: 'empty pattern' };
-    if (!YT_HOST_RE.test(pattern) && !AD_NETWORK_RE.test(pattern) && !(domains && domains.some((d) => YT_DOMAINS.has(d)))) {
+    if (!YT_HOST_RE.test(pattern) && !(domains && domains.some((d) => YT_DOMAINS.has(d)))) {
       return { why: 'not YouTube-related' };
     }
-    for (const [needle, why] of NETWORK_SKIP) if (line.includes(needle)) return { why: 'skipped: ' + why };
+    const lowerLine = line.toLowerCase();
+    for (const [needle, why] of NETWORK_SKIP) {
+      if (lowerLine.includes(needle.toLowerCase())) return { why: 'skipped: ' + why };
+    }
     if (/[^\x00-\x7F]/.test(pattern)) return { why: 'non-ascii pattern' };
 
     let initiators = YT_INITIATORS.slice();
+    let excludedInitiators = null;
     if (domains !== null) {
-      const pos = domains.filter((d) => !d.startsWith('~'));
+      const pos = domains.filter((d) => d && !d.startsWith('~'));
+      const negs = domains.filter((d) => d.startsWith('~')).map((d) => d.slice(1)).filter(Boolean);
+      const negSet = new Set(negs);
       if (pos.length) {
-        initiators = pos.filter((d) => YT_DOMAINS.has(d));
+        initiators = pos.filter((d) => YT_DOMAINS.has(d) && !negSet.has(d));
         if (!initiators.length) return { why: 'targets other sites' };
+      } else if (negs.length) {
+        initiators = initiators.filter((d) => !negSet.has(d));
+        if (!initiators.length) return { why: 'excluded on YouTube' };
       }
+      const ytExcluded = negs.filter(
+        (d) => !YT_INITIATORS.includes(d) && /(?:^|\.)(?:youtube\.com|youtube-nocookie\.com|youtubekids\.com)$/i.test(d)
+      );
+      if (ytExcluded.length) excludedInitiators = ytExcluded;
+    }
+
+    if (allow && removeparam) {
+      return { why: 'unsupported removeparam exception' };
     }
 
     const cond = { urlFilter: pattern };
     if (matchCase) cond.isCaseSensitive = true;
-    if (types.length) cond.resourceTypes = [...new Set(types)].sort();
-    if (exclTypes.length) cond.excludedResourceTypes = [...new Set(exclTypes)].sort();
+    const posTypes = [...new Set(types)].sort();
+    const negTypeSet = new Set(exclTypes);
+    if (posTypes.length) {
+      const finalTypes = posTypes.filter((t) => !negTypeSet.has(t));
+      if (!finalTypes.length) return { why: 'conflicting resourceTypes' };
+      cond.resourceTypes = finalTypes;
+    } else if (exclTypes.length) {
+      cond.excludedResourceTypes = [...negTypeSet].sort();
+    }
     if (domainType) cond.domainType = domainType;
 
     if (removeparam) {
+      const rx = abpToRegex(pattern, removeparam);
+      if (!rx) return { why: 'unreachable removeparam pattern' };
       delete cond.urlFilter;
-      cond.regexFilter = abpToRegex(pattern, removeparam);
+      delete cond.excludedResourceTypes;
+      cond.regexFilter = rx;
       cond.resourceTypes = ['main_frame', 'sub_frame'];
-      cond.initiatorDomains = initiators;
+      delete cond.initiatorDomains;
+      cond.requestDomains = ['youtube.com', 'youtube-nocookie.com', 'youtubekids.com'];
+      if (excludedInitiators) cond.excludedInitiatorDomains = excludedInitiators;
       return {
         rule: {
           priority: 1,
@@ -143,16 +190,17 @@
       };
     }
     cond.initiatorDomains = initiators;
+    if (excludedInitiators) cond.excludedInitiatorDomains = excludedInitiators;
     if (allow) return { rule: { priority: 2, action: { type: 'allow' }, condition: cond } };
     return { rule: { priority: 1, action: { type: 'block' }, condition: cond } };
   }
 
-  // Lines written by hand in tools/extra_*.txt: patterns without a YouTube host
+  // Lines written by hand in extra rules: patterns without a YouTube host
   // (e.g. ||doubleclick.net^) are still accepted and scoped to YouTube initiators.
   function parseExtraLine(line) {
     const r = parseNetwork(line);
     if (r.rule) return r;
-    if (r.why === 'not YouTube-related') {
+    if (r.why === 'not YouTube-related' && !line.startsWith('@@')) {
       return {
         rule: {
           priority: 1, action: { type: 'block' },
@@ -166,38 +214,86 @@
   // ------------------------------------------------------------- cosmetic rules
   function splitTopLevelCommas(sel) {
     const parts = [];
-    let depth = 0, cur = '', quote = null;
+    const stack = [];
+    let cur = '', quote = null, escaped = false;
     for (const ch of sel) {
+      if (escaped) { cur += ch; escaped = false; continue; }
+      if (ch === '\\') { cur += ch; escaped = true; continue; }
       if (quote) { cur += ch; if (ch === quote) quote = null; continue; }
       if (ch === '"' || ch === "'") quote = ch;
-      else if (ch === '(' || ch === '[') depth++;
-      else if (ch === ')' || ch === ']') depth--;
-      else if (ch === ',' && depth === 0) { parts.push(cur.trim()); cur = ''; continue; }
+      else if (ch === '(' || ch === '[') stack.push(ch);
+      else if (ch === ')' || ch === ']') {
+        if (stack.length) stack.pop();
+      } else if (ch === ',' && stack.length === 0) {
+        const trimmed = cur.trim();
+        if (trimmed) parts.push(trimmed);
+        cur = '';
+        continue;
+      }
       cur += ch;
     }
-    if (cur.trim()) parts.push(cur.trim());
+    const tail = cur.trim();
+    if (tail) parts.push(tail);
     return parts;
   }
 
-  const count = (s, ch) => s.split(ch).length - 1;
-  const balanced = (sel) => count(sel, '(') === count(sel, ')') && count(sel, '[') === count(sel, ']')
-    && count(sel, '"') % 2 === 0 && count(sel, "'") % 2 === 0;
+  function balanced(sel) {
+    const stack = [];
+    let quote = null, escaped = false;
+    for (const ch of sel) {
+      if (escaped) { escaped = false; continue; }
+      if (ch === '\\') { escaped = true; continue; }
+      if (quote) { if (ch === quote) quote = null; continue; }
+      if (ch === '"' || ch === "'") quote = ch;
+      else if (ch === '(') stack.push(')');
+      else if (ch === '[') stack.push(']');
+      else if (ch === ')' || ch === ']') {
+        if (!stack.length || stack.pop() !== ch) return false;
+      }
+    }
+    return !escaped && quote === null && stack.length === 0;
+  }
 
   function parseCosmetic(line) {
     const m = COSMETIC_RE.exec(line);
     if (!m) return null;
     const [, doms, kind, sel] = m;
-    if (!doms) return null;
-    const pos = doms.split(',').filter((d) => d && !d.startsWith('~'));
-    if (!pos.some((d) => YT_DOMAINS.has(d))) return null;
-    return [kind, sel.trim()];
+    const trimmedSel = sel.trim();
+    if (!trimmedSel) return null;
+
+    if (!doms) {
+      // Allow generic rules if they explicitly target YouTube-specific custom element or class prefixes
+      const isYtSpecific = /^(ytd-|ytp-|\.ytd-|\.ytp-)/i.test(trimmedSel);
+      if (!isYtSpecific) return null;
+      return [kind, trimmedSel];
+    }
+
+    const parts = doms.split(',').filter(Boolean);
+    const negSet = new Set(parts.filter((d) => d.startsWith('~')).map((d) => d.slice(1)));
+    const pos = parts.filter((d) => !d.startsWith('~'));
+    if (!pos.some((d) => YT_DOMAINS.has(d) && !negSet.has(d))) return null;
+    return [kind, trimmedSel];
   }
 
-  const UNSAFE_COSMETIC = new Set(['iron-overlay-backdrop', 'tp-yt-iron-overlay-backdrop']);
+  const UNSAFE_COSMETIC = new Set([
+    'iron-overlay-backdrop', 'tp-yt-iron-overlay-backdrop',
+    'html', 'body', '*', 'ytd-app', '#content', '#movie_player', '.html5-video-player', 'video',
+    '#player', '#player-container', '#player-container-outer', '#player-container-inner',
+    'ytd-player', 'ytd-watch-flexy', 'ytd-watch-grid', 'ytd-page-manager',
+    '#columns', '#primary', '#secondary', '#masthead', 'ytd-masthead',
+    'ytd-browse', 'ytd-search', '#primary-inner', '#header',
+  ]);
 
-  const selectorIsSafe = (sel) => !EXT_PSEUDO.some((p) => sel.includes(p)) && balanced(sel)
-    && !/[{};]/.test(sel) && !sel.startsWith('@') && !sel.includes('\n')
-    && !UNSAFE_COSMETIC.has(sel.trim());
+  const selectorIsSafe = (sel) => {
+    const s = typeof sel === 'string' ? sel.trim() : '';
+    if (!s) return false;
+    if (EXT_PSEUDO.some((p) => s.includes(p))) return false;
+    if (!balanced(s)) return false;
+    if (/[{};\r\n]/.test(s) || s.startsWith('@')) return false;
+    if (s.includes('/*') || s.includes('*/')) return false;
+    if (/^[>+~]|[>+~]$/.test(s)) return false;
+    return !UNSAFE_COSMETIC.has(s.toLowerCase());
+  };
 
   // ------------------------------------------------------------- accumulator
   function newAccumulator() {
@@ -220,6 +316,15 @@
     if (c0 === '#' && !line.startsWith('##') && !line.startsWith('#@#')) return;
     if (!PREFILTER_RE.test(line)) return; // fast path: ignore every non-YouTube line
 
+    if (
+      line.includes('#%#') || line.includes('#@%#') || line.includes('#$#') ||
+      line.includes('#@$#') || line.includes('#@?#') || line.includes('##^') || line.includes('#@^')
+    ) {
+      const head = line.split('#', 1)[0];
+      if (head.split(',').some((d) => YT_DOMAINS.has(d))) acc.scriptlets++;
+      return;
+    }
+
     if (COSMETIC_RE.test(line)) {
       const parsed = parseCosmetic(line);
       if (parsed) {
@@ -230,12 +335,7 @@
       }
       return;
     }
-    if (line.includes('#%#') || line.includes('#@%#') || line.includes('#$#') || line.includes('#@$#')) {
-      const head = line.split('#', 1)[0];
-      if (head.split(',').some((d) => YT_DOMAINS.has(d))) acc.scriptlets++;
-      return;
-    }
-    if (line.split('$', 1)[0].includes('#') && /#[@?$%]*#/.test(line)) return;
+    if (line.split('$', 1)[0].includes('#') && /#[@?$%^]*#/.test(line)) return;
 
     const r = parseNetwork(line);
     if (r.rule) acc.network.set(stable(r.rule), r.rule);
@@ -251,13 +351,18 @@
   });
 
   function buildCss(selectors, exceptions) {
-    const ex = new Set(exceptions);
+    const ex = new Set();
+    for (const e of exceptions) {
+      if (!e) continue;
+      ex.add(e);
+      for (const part of splitTopLevelCommas(e)) ex.add(part);
+    }
     const seen = new Set();
     const out = [];
     for (const sel of selectors) {
-      if (ex.has(sel)) continue;
+      if (!sel || ex.has(sel)) continue;
       for (const part of splitTopLevelCommas(sel)) {
-        if (ex.has(part) || seen.has(part)) continue;
+        if (!part || ex.has(part) || seen.has(part) || !selectorIsSafe(part)) continue;
         seen.add(part);
         out.push(COSMETIC_PREFIX + part + '{display:none!important}');
       }
@@ -268,7 +373,7 @@
   // Strict structural check before a rule from the network is handed to Chrome.
   const RULE_KEYS = ['id', 'priority', 'action', 'condition'];
   const COND_KEYS = ['urlFilter', 'regexFilter', 'isCaseSensitive', 'resourceTypes', 'excludedResourceTypes',
-    'domainType', 'initiatorDomains'];
+    'domainType', 'initiatorDomains', 'excludedInitiatorDomains', 'requestDomains'];
   const DANGEROUS_PATTERNS = [
     'gen_204', 'player_204', 'csi_204', 'ptracking', 'qoe', 'videoplayback',
     'googlevideo.com', 'youtubei/v1/player', 'api/stats/playback', 'api/stats/watchtime'
@@ -289,6 +394,7 @@
       } else if (Object.keys(a).length !== 1) return false;
       const c = r.condition;
       if (!c || Object.keys(c).some((k) => !COND_KEYS.includes(k))) return false;
+      if (c.resourceTypes && c.excludedResourceTypes) return false;
       if (!!c.urlFilter === !!c.regexFilter) return false;
       const key = c.urlFilter || c.regexFilter;
       if (typeof key !== 'string' || key.length > 600 || /[^\x20-\x7E]/.test(key)) return false;

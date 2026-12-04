@@ -69,7 +69,23 @@ html:not([data-ytaf-adblock="off"]) yt-mealbar-promo-renderer,
 html:not([data-ytaf-adblock="off"]) ytd-compact-movie-renderer:has(.badge-style-type-ad),
 html:not([data-ytaf-adblock="off"]) ytd-compact-video-renderer:has(.badge-style-type-ad),
 html:not([data-ytaf-adblock="off"]) ytd-video-renderer:has(.badge-style-type-ad),
+html:not([data-ytaf-adblock="off"]) ytd-reel-video-renderer:has(ytd-ad-slot-renderer),
+html:not([data-ytaf-adblock="off"]) ytd-reel-video-renderer:has(.badge-style-type-ad),
+html:not([data-ytaf-adblock="off"]) ytd-reel-video-renderer:has([aria-label*="Sponsored"]),
+html:not([data-ytaf-adblock="off"]) ytd-reel-video-renderer:has([aria-label*="مُموَّل"]),
+html:not([data-ytaf-adblock="off"]) ytd-reel-video-renderer:has([aria-label*="إعلان"]),
+html:not([data-ytaf-adblock="off"]) ytd-shorts ytd-ad-slot-renderer,
+html:not([data-ytaf-adblock="off"]) ytd-reel-shelf-renderer:has(ytd-ad-slot-renderer),
+html:not([data-ytaf-adblock="off"]) #shorts-player .ytd-ad-slot-renderer,
 html:not([data-ytaf-adblock="off"]) ytd-enforcement-message-view-model,
-html:not([data-ytaf-adblock="off"]) tp-yt-paper-dialog:has(ytd-enforcement-message-view-model) {
+html:not([data-ytaf-adblock="off"]) tp-yt-paper-dialog:has(ytd-enforcement-message-view-model),
+html:not([data-ytaf-adblock="off"]) ytd-popup-container:has(ytd-enforcement-message-view-model),
+html:not([data-ytaf-adblock="off"]):has(ytd-enforcement-message-view-model) tp-yt-iron-overlay-backdrop,
+html:not([data-ytaf-adblock="off"]) ytd-popup-container:has(ytd-enforcement-message-view-model) tp-yt-iron-overlay-backdrop {
   display: none !important;
+}
+
+html:not([data-ytaf-adblock="off"]) .html5-video-player.ad-showing video,
+html:not([data-ytaf-adblock="off"]) .html5-video-player.ad-interrupting video {
+  opacity: 0 !important;
 }

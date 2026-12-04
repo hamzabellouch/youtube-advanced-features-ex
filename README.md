@@ -18,18 +18,17 @@ Compatible with all major Chromium-based browsers (**Google Chrome, Brave, Micro
 - **Precision Playback Speed Control (0.25x – 5.0x):**
   - Continuous precision speed slider with fine 0.05x micro-stepping and dedicated `-` / `+` incremental adjustment buttons.
   - 7 quick-access preset pills (`1.0x`, `1.25x`, `1.5x`, `2.0x`, `3.0x`, `4.0x`, `5.0x`) injected seamlessly into YouTube's native player settings menu.
-  - Automatically persists your preferred playback speed across videos, page navigations, and browsing sessions via `chrome.storage.local`.
 - **Vivid Ambient Mode PRO (Ambilight Glow) for Videos & Shorts:**
   - Supercharges YouTube's default ambient lighting with rich, dynamic color glow projected around both standard videos and vertical YouTube Shorts feeds.
   - Powered by a hardware-accelerated 25 FPS HTML5 Canvas render loop dynamically adapting aspect ratio (16:9 for videos, 9:16 for Shorts) with near 0% CPU overhead.
   - Seamlessly toggled via an "Ambient Mode PRO" switch directly inside the native YouTube player settings menu and the YouTube Shorts 3-dots action menu.
 - **Multi-Layered On-Device Ad & Tracker Blocker:**
   - **Layer 1 (Declarative Net Request Engine):** High-speed, network-level blocking of video pre-rolls, mid-rolls, and analytics beacons (`rules/ads.json` and `rules/tracking.json`) without reading user data.
-  - **Layer 2 (Cosmetic Hiding CSS):** Dynamic element-hiding CSS injected at `document_start` to cleanly eliminate ad banners, promos, and sponsored video units (`cosmetic.css`).
+  - **Layer 2 (Cosmetic Hiding CSS):** Pure CSS injected at `document_start` (`cosmetic.css`) and daily-updated compiled dynamic rules to cleanly eliminate ad banners, promos, and sponsored video units.
   - **Layer 3 (Main-World Player Response Sanitization):** Injected directly into the `MAIN` execution context (`main_world.js`) to intercept and sanitize initial player responses (`ytInitialPlayerResponse`) and Innertube API payloads before playback begins, neutralizing anti-adblock detection prompts.
   - **One-Click Player Toggle:** Integrated skip/shield icon directly on the YouTube player control bar to toggle ad blocking ON or OFF at any moment.
-- **Automated Daily Filter List Updates:**
-  - Service worker background alarm automatically fetches and compiles public open-source filter lists (EasyList, AdGuard, GitHub) every 24 hours.
+- **Automated Hourly Filter List Updates:**
+  - Service worker background alarm automatically fetches and compiles public open-source filter lists (EasyList, AdGuard, GitHub) every hour.
   - Intelligently extracts YouTube-specific rules, handles HTTP 304 caching, and safely integrates up to 20,000 dynamic network rules and cosmetic selectors.
 - **Native-Look YouTube Tooltips & Shortcuts:**
   - Injected controls strictly adhere to YouTube's native player design system, displaying authentic dark tooltips, dynamic positions, and styled keyboard shortcut badges.
@@ -37,6 +36,8 @@ Compatible with all major Chromium-based browsers (**Google Chrome, Brave, Micro
   - Dedicated browser action popup displaying last filter update timestamp and an on-demand "Update now" button.
 - **Picture-in-Picture Quick Access:**
   - Integrated Picture-in-Picture trigger seamlessly added to the player context menu.
+- **Optional Premium Logo (Cosmetic):**
+  - An optional cosmetic toggle in the extension popup allowing users to customize YouTube's topbar logo with a clean Premium-styled badge (disabled by default).
 - **100% Local & Zero External Telemetry:**
   - Operates completely client-side in browser memory with zero analytics, tracking beacons, or personal data collection.
 

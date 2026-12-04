@@ -1,42 +1,79 @@
 # Operating System Files
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+*.stackdump
+[Dd]esktop.ini
+$RECYCLE.BIN/
 .DS_Store
 .DS_Store?
 ._*
 .Spotlight-V100
 .Trashes
-ehthumbs.db
-Thumbs.db
-desktop.ini
 
-# Chrome & Build Artifacts (preventing internal/test files from leaking)
-_metadata/
-**/_metadata/
-dist/
-build/
-*.zip
-*.crx
-*.xpi
-*.pem
-*.log
-
-# Environment & Sensitive Credentials
-.env
-.env.*
-*.key
-*.cert
-*.pfx
-secrets.*
-credentials.*
-
-# Development & Editor Files
-package.ps1
-.vscode/
+# Editor & IDE Directories / Files
 .idea/
+.vscode/
 *.swp
 *.swo
+*~
 *.sublime-project
 *.sublime-workspace
+
+# Environment Variables, Secrets & Credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pkcs12
+*.pfx
+*.p12
+*.cer
+*.crt
+credentials.json
+token.json
+id_rsa*
+*.pub
+
+# Compressed archives & package releases
+*.crx
+*.xpi
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.rar
+*.7z
+
+# Node / Package manager (if ever used)
 node_modules/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+pnpm-debug.log*
+
+# Build outputs & caches
+dist/
+build/
+out/
+.cache/
+tmp/
+temp/
+_metadata/
+
+# Log files
+*.log
+
+# AI / Assistant Scratchpads
+.system_generated/
+scratch/
+
+# Project-specific ignores
+desktop.ini
+**/_metadata/
+*.cert
+secrets.*
+credentials.*
+package.ps1

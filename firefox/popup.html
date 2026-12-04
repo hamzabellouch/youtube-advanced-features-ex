@@ -7,11 +7,21 @@
 </head>
 <body>
   <div class="header">
-    <img id="logo" src="icons/icon48.png" alt="" class="header-logo">
+    <img id="logo" src="icons/icon48.png" alt="YouTube Advanced Features" class="header-logo">
     <h1>YouTube Advanced Features</h1>
   </div>
 
   <div id="main-content">
+    <div class="card">
+      <div class="line">
+        <span>Ad &amp; Tracker Blocker</span>
+        <label class="switch">
+          <input type="checkbox" id="adblock-toggle" aria-label="Toggle Ad and Tracker Blocker">
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+
     <div class="card">
       <div class="line">
         <span>Filters last updated</span>
@@ -20,7 +30,7 @@
       <button id="update" class="capsule-btn">Update now</button>
     </div>
 
-    <p class="note">Rules and hiding filters update daily to ensure YouTube ads are cleanly blocked.</p>
+    <p class="note">Ads &amp; tracker filters update automatically every hour.</p>
   </div>
   <script src="popup.js"></script>
 </body>

@@ -40,7 +40,7 @@ YouTube Advanced Features adheres strictly to the principle of least privilege a
 - **Purpose:** Stores user preferences (playback speed, ad blocker state, Ambient Mode toggle) and caches downloaded open-source filter lists locally on the device so rule updates persist offline without encountering quota errors.
 
 **C. Alarms (`alarms`)**
-- **Purpose:** Schedules a low-frequency background check once every 24 hours to check for updated open-source ad-blocking filter lists.
+- **Purpose:** Schedules an automated hourly background check to check for updated open-source ad-blocking filter lists.
 
 **D. Tabs (`tabs`)**
 - **Purpose:** Detects when the active tab is `youtube.com` to dynamically reflect the extension toolbar icon state (Active vs Inactive) and inject player controls.
@@ -140,7 +140,7 @@ If you have any questions, suggestions, or concerns regarding this Privacy Polic
 - **الغرض:** حفظ تفضيلات المستخدم (سرعة التشغيل، تفعيل الحظر، المظهر المحيطي) وتخزين قوائم الفلاتر المحدثة محلياً دون التعرض لمشاكل نفاد مساحة التخزين.
 
 **ج. المنبهات والجدولة (`alarms`)**
-- **الغرض:** جدولة فحص تلقائي منخفض التردد مرة كل ٢٤ ساعة للتحقق من وجود تحديثات لقوائم الفلاتر المفتوحة المصدر وتحديثها.
+- **الغرض:** جدولة فحص تلقائي كل ساعة للتحقق من وجود تحديثات لقوائم الفلاتر المفتوحة المصدر وتحديثها.
 
 **د. التبويبات (`tabs`)**
 - **الغرض:** التحقق من كون التبويب النشط هو موقع `youtube.com` لعرض حالة أيقونة الإضافة (نشطة / غير نشطة) وتفعيل أزرار التحكم بالمشغل.

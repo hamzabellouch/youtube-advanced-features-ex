@@ -11,18 +11,12 @@
 .ytp-button.ytaf-btn:focus-visible { outline: 2px solid #3ea6ff; outline-offset: 2px; }
 .ytaf-btn svg { width: 24px; height: 24px; fill: #fff; }
 
-/* ---- Fallback player tooltip styling ---- */
+/* ---- Dedicated YTAF player tooltip (uses native .ytp-tooltip-bottom-text styling) ---- */
 .ytp-tooltip.ytaf-tooltip {
   position: absolute;
   z-index: 2050;
   pointer-events: none;
-  background: rgba(28, 28, 28, 0.9);
-  border-radius: 8px;
-  padding: 5px 9px;
-  font: 500 12px "YouTube Sans", Roboto, Arial, sans-serif;
-  color: #fff;
   white-space: nowrap;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
 }
 
 /* ---- Tooltip text containing YTAF shortcut badge ---- */
@@ -37,7 +31,7 @@
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  margin-left: 8px !important;
+  margin-inline-start: 8px !important;
   padding: 0 5px !important;
   min-width: 18px !important;
   height: 18px !important;
@@ -152,6 +146,22 @@
   cursor: pointer;
 }
 
+.ytaf-speed-range::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: transparent;
+}
+
+.ytaf-speed-range::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: none;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+}
+
 .yt-adv-speed-pills-row {
   display: flex;
   align-items: flex-start;
@@ -247,7 +257,7 @@
 
 .ytaf-pro-badge {
   display: inline-block;
-  margin-left: 6px;
+  margin-inline-start: 6px;
   padding: 1px 6px;
   font-size: 10px;
   font-weight: 700;
@@ -292,6 +302,36 @@ html[data-ytaf-ambient-pro] #player-container-outer,
 html[data-ytaf-ambient-pro] #player-container-inner,
 html[data-ytaf-ambient-pro] #player-container {
   overflow: visible !important;
+}
+
+/* Make the search capsule input area translucent so Ambient Mode Pro colors shine through */
+html[dark][data-ytaf-ambient-pro] yt-searchbox .ytSearchboxComponentInputBox,
+html[dark][data-ytaf-ambient-pro] yt-searchbox .ytSearchboxComponentInputBoxDark,
+html[dark][data-ytaf-ambient-pro] ytd-searchbox #container.ytd-searchbox {
+  background-color: rgba(0, 0, 0, 0.22) !important;
+  backdrop-filter: blur(8px) !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+html:not([dark])[data-ytaf-ambient-pro] yt-searchbox .ytSearchboxComponentInputBox,
+html:not([dark])[data-ytaf-ambient-pro] ytd-searchbox #container.ytd-searchbox {
+  background-color: rgba(255, 255, 255, 0.45) !important;
+  backdrop-filter: blur(8px) !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+html[data-ytaf-ambient-pro] yt-searchbox .ytSearchboxComponentSearchButton,
+html[data-ytaf-ambient-pro] yt-searchbox .ytSearchboxComponentSearchButtonDark,
+html[data-ytaf-ambient-pro] ytd-searchbox #search-icon-legacy.ytd-searchbox {
+  border: none !important;
+  box-shadow: none !important;
+}
+
+html[data-ytaf-ambient-pro] yt-searchbox .ytSearchboxComponentInput,
+html[data-ytaf-ambient-pro] ytd-searchbox input#search {
+  background-color: transparent !important;
 }
 
 /* ---- Shorts Ambient Mode Pro Popup Menu Item ---- */
@@ -491,4 +531,78 @@ html[data-ytaf-ambient-pro] ytd-reel-video-renderer .html5-video-player {
 
 html[data-ytaf-ambient-pro] ytd-reel-video-renderer #overlay {
   z-index: 2 !important;
+}
+
+/* ---- YouTube Premium Logo (When Enabled) ---- */
+ytd-topbar-logo-renderer svg[data-ytaf-premium="true"],
+ytd-guide-renderer svg[data-ytaf-premium="true"],
+ytd-logo svg[data-ytaf-premium="true"] {
+  width: 101px !important;
+  height: 20px !important;
+  display: block !important;
+}
+
+ytd-topbar-logo-renderer svg[data-ytaf-premium="true"] g[fill="currentColor"],
+ytd-guide-renderer svg[data-ytaf-premium="true"] g[fill="currentColor"],
+ytd-logo svg[data-ytaf-premium="true"] g[fill="currentColor"] {
+  fill: var(--yt-spec-text-primary, #0f0f0f) !important;
+}
+
+html[dark] ytd-topbar-logo-renderer svg[data-ytaf-premium="true"] g[fill="currentColor"],
+html[dark] ytd-guide-renderer svg[data-ytaf-premium="true"] g[fill="currentColor"],
+html[dark] ytd-logo svg[data-ytaf-premium="true"] g[fill="currentColor"] {
+  fill: var(--yt-spec-text-primary, #ffffff) !important;
+}
+
+/* ---- Cinema Mode (Lights Off) ---- */
+.ytaf-cinema-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.ytaf-cinema-btn.on svg {
+  fill: #ffd700 !important;
+  filter: drop-shadow(0 0 6px rgba(255, 215, 0, 0.6)) !important;
+}
+
+.ytaf-cinema-backdrop {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  background: rgba(0, 0, 0, 0.92) !important;
+  z-index: 2000 !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  will-change: clip-path, opacity !important;
+}
+
+html[data-ytaf-cinema="on"] .ytaf-cinema-backdrop {
+  opacity: 1 !important;
+  pointer-events: none !important;
+}
+
+/* Dim the YouTube topbar behind the backdrop */
+html[data-ytaf-cinema="on"] #masthead-container,
+html[data-ytaf-cinema="on"] #masthead {
+  z-index: 1000 !important;
+}
+
+/* Ensure YouTube settings menu panel allows smooth mouse wheel and touch scrolling */
+.html5-video-player .ytp-popup.ytp-settings-menu .ytp-panel {
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  overscroll-behavior: contain !important;
+  scrollbar-width: thin !important;
+}
+
+.html5-video-player .ytp-popup.ytp-settings-menu .ytp-panel-menu {
+  overflow-y: visible !important;
+  height: auto !important;
+  max-height: none !important;
 }

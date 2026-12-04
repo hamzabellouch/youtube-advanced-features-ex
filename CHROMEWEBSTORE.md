@@ -7,7 +7,7 @@ This document contains all metadata, permissions justifications, privacy disclos
 ## 1. Store Metadata
 
 - **Extension Name**: YouTube Advanced Features
-- **Version**: 1.1.0
+- **Version**: 1.5.0
 - **Manifest Version**: 3
 - **Category**: Productivity / Accessibility
 - **Primary Language**: English (United States)
@@ -40,8 +40,11 @@ KEY FEATURES:
 🛡️ Clean On-Device Ad & Tracker Blocker
 - Blocks intrusive video pre-rolls, mid-rolls, banners, and tracking scripts.
 - Pure on-device declarative network rules with zero data sent to external servers.
-- Automatically receives daily open-source filter updates to stay ahead of new ad formats.
+- Automatically receives hourly open-source filter updates to stay ahead of new ad formats.
 - Convenient one-click toggle in the player bar to enable or disable ad blocking whenever you wish.
+
+🎨 Optional Cosmetic Customization
+- Optional toggle in the extension popup to display a clean Premium-styled badge on YouTube's logo (off by default).
 
 🔒 Privacy First:
 - No tracking.
@@ -66,7 +69,7 @@ Chrome Web Store reviewers require a clear, specific, plain-English justificatio
 | `scripting` | Used to ensure content scripts and cosmetic ad-hiding CSS are cleanly injected and maintained across YouTube single-page-app (SPA) navigations. |
 | `*://*.youtube.com/*` | Required to inject player controls (frame capture button, ad blocker switch, speed slider) and display Ambient Mode Pro on YouTube video pages. |
 | `https://easylist-downloads.adblockplus.org/*` | Used solely by the background worker to fetch public EasyList ad-filtering rules. |
-| `https://raw.githubusercontent.com/*` | Used solely by the background worker to fetch public open-source ad-blocking and tracking filter updates. |
+| `https://raw.githubusercontent.com/AdguardTeam/*` | Used solely by the background worker to fetch public open-source AdGuard ad-blocking and tracking filter updates. |
 | `https://filters.adtidy.org/*` | Used solely by the background worker to fetch public AdGuard filter rules for YouTube cosmetic filtering. |
 
 ---

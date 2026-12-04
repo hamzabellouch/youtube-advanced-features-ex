@@ -1,7 +1,7 @@
 /*
- * Background script
+ * Service worker
  *  - switch ON/OFF  -> enables/disables the bundled rulesets and the downloaded (dynamic) rules
- *  - daily update   -> downloads the filter lists in lists.json, keeps only the YouTube-related
+ *  - hourly update  -> downloads the filter lists in lists.json, keeps only the YouTube-related
  *                      rules, and applies them (network rules + hiding CSS). Rules are DATA only.
  */
 if (typeof importScripts === 'function') {
@@ -11,25 +11,56 @@ const E = (typeof self !== 'undefined' && self.YTAFFilters) || (typeof globalThi
 
 const SWITCH_KEY = 'ytaf_skipAds';
 const RULESETS = ['yt_ads', 'yt_tracking'];
-const ALARM = 'ytaf-daily-update';
-const PERIOD_MIN = 24 * 60;
-const STALE_MS = 20 * 60 * 60 * 1000;
+const ALARM = 'ytaf-hourly-update';
+const PERIOD_MIN = 60;
+const STALE_MS = 50 * 60 * 1000;
 
 const STATUS_KEY = 'ytaf_update_status';
 const META_KEY = 'ytaf_list_meta';
 const DATA_PREFIX = 'ytaf_list_data_';
 const RULES_KEY = 'ytaf_dyn_rules';
+const APPLIED_META_KEY = 'ytaf_dyn_applied_meta';
 const CSS_KEY = 'ytaf_dyn_css';
 
 const MAX_DYNAMIC = 20000; // Chrome allows 30,000
 const MAX_REGEX = 900;     // Chrome allows 1,000
+const FETCH_TIMEOUT_MS = 30000;
 
 const store = chrome.storage.local;
 let updating = null;
+let dnrQueue = Promise.resolve();
+const injectingTabs = new Set();
+
+function withDnrLock(fn) {
+  const next = dnrQueue.then(fn, fn);
+  dnrQueue = next.catch(() => {});
+  return next;
+}
+
+function getDnrLimits() {
+  const dnr = chrome.declarativeNetRequest || (typeof browser !== 'undefined' && browser.declarativeNetRequest) || {};
+  const browserMaxDynamic = dnr.MAX_NUMBER_OF_DYNAMIC_RULES || dnr.MAX_NUMBER_OF_DYNAMIC_AND_SESSION_RULES || 5000;
+  const browserMaxRegex = dnr.MAX_NUMBER_OF_REGEX_RULES || 900;
+  return {
+    maxDynamic: Math.min(MAX_DYNAMIC, browserMaxDynamic),
+    maxRegex: Math.min(MAX_REGEX, browserMaxRegex),
+  };
+}
+
+function hashRules(rules, enabled) {
+  let h = enabled ? 2166136261 : 2166136262;
+  const s = JSON.stringify(rules);
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return `${enabled ? 1 : 0}:${rules.length}:${h >>> 0}`;
+}
 
 // ------------------------------------------------------------------ helpers
 async function readExtension(path) {
   const res = await fetch(chrome.runtime.getURL(path));
+  if (!res.ok) throw new Error('HTTP ' + res.status);
   return res.text();
 }
 
@@ -60,28 +91,76 @@ async function addRulesIsolatingBad(rules) {
   }
 }
 
-async function applyDynamicRules() {
-  const res = await store.get(RULES_KEY);
-  const enabled = await isEnabled();
-  const stored = enabled && Array.isArray(res[RULES_KEY]) ? res[RULES_KEY] : [];
-  // Ensure no dangerous or playback-breaking rules can ever enter Chrome's dynamic rules
-  const safeStored = stored.filter((r) => E.sanitizeRule(r));
-  const rules = safeStored.map((r, i) => ({ id: i + 1, ...r }));
+function applyDynamicRules(force = false) {
+  return withDnrLock(async () => {
+    const { maxDynamic, maxRegex } = getDnrLimits();
+    const res = await store.get([RULES_KEY, APPLIED_META_KEY]);
+    const enabled = await isEnabled();
+    const stored = enabled && Array.isArray(res[RULES_KEY]) ? res[RULES_KEY] : [];
 
-  const existing = await chrome.declarativeNetRequest.getDynamicRules();
-  await chrome.declarativeNetRequest.updateDynamicRules({ removeRuleIds: existing.map((r) => r.id) });
-  const out = await addRulesIsolatingBad(rules);
-  return out;
+    // Ensure no dangerous or playback-breaking rules can ever enter Chrome's dynamic rules
+    let regexCount = 0;
+    const safeStored = stored
+      .filter((r) => E.sanitizeRule(r))
+      .filter((r) => {
+        if (r.condition.regexFilter) {
+          if (++regexCount > maxRegex) return false;
+        }
+        return true;
+      })
+      .slice(0, maxDynamic);
+    const rules = safeStored.map((r, i) => ({ ...r, id: i + 1 }));
+
+    const existing = await chrome.declarativeNetRequest.getDynamicRules();
+    const fingerprint = hashRules(rules, enabled);
+    const appliedMeta = res[APPLIED_META_KEY];
+
+    if (
+      !force &&
+      appliedMeta &&
+      appliedMeta.hash === fingerprint &&
+      existing.length === appliedMeta.count
+    ) {
+      return { ok: appliedMeta.count, bad: Math.max(0, rules.length - appliedMeta.count) };
+    }
+
+    const existingIds = existing.map((r) => r.id);
+    let out;
+    if (rules.length === 0) {
+      if (existingIds.length) {
+        await chrome.declarativeNetRequest.updateDynamicRules({ removeRuleIds: existingIds });
+      }
+      out = { ok: 0, bad: 0 };
+    } else {
+      try {
+        await chrome.declarativeNetRequest.updateDynamicRules({
+          removeRuleIds: existingIds,
+          addRules: rules,
+        });
+        out = { ok: rules.length, bad: 0 };
+      } catch (_) {
+        if (existingIds.length) {
+          await chrome.declarativeNetRequest.updateDynamicRules({ removeRuleIds: existingIds });
+        }
+        out = await addRulesIsolatingBad(rules);
+      }
+    }
+
+    await store.set({ [APPLIED_META_KEY]: { hash: fingerprint, count: out.ok } });
+    return out;
+  });
 }
 
-async function syncStaticRulesets() {
-  const enabled = await isEnabled();
-  await chrome.declarativeNetRequest.updateEnabledRulesets(
-    enabled ? { enableRulesetIds: RULESETS } : { disableRulesetIds: RULESETS }
-  );
+function syncStaticRulesets() {
+  return withDnrLock(async () => {
+    const enabled = await isEnabled();
+    await chrome.declarativeNetRequest.updateEnabledRulesets(
+      enabled ? { enableRulesetIds: RULESETS } : { disableRulesetIds: RULESETS }
+    );
+  });
 }
 
-// ------------------------------------------------------------------ merge stored list data + extras
+// ------------------------------------------------------------------ merge stored list data
 async function rebuild() {
   // Purge any obsolete keys from removed lists
   const staleKeys = [
@@ -112,34 +191,17 @@ async function rebuild() {
     (d.cosmeticEx || []).forEach((s) => exceptions.add(s));
   }
 
-  // hand-written extras shipped with the extension
-  for (const file of ['tools/extra_ads.txt', 'tools/extra_tracking.txt']) {
-    try {
-      for (const raw of (await readExtension(file)).split('\n')) {
-        const line = raw.trim();
-        if (!line || line.startsWith('!')) continue;
-        const r = E.parseExtraLine(line);
-        if (r.rule) addRule(r.rule);
-      }
-    } catch (_) { /* file missing: ignore */ }
-  }
-  try {
-    for (const raw of (await readExtension('tools/extra_cosmetic.txt')).split('\n')) {
-      const line = raw.trim();
-      if (line && !line.startsWith('!') && E.selectorIsSafe(line)) selectors.add(line);
-    }
-  } catch (_) { /* ignore */ }
-
-  // respect Chrome's limits
+  // respect browser limits
+  const { maxDynamic, maxRegex } = getDnrLimits();
   let rules = [...merged.values()];
   let regexCount = 0;
   rules = rules.filter((r) => {
-    if (r.condition.regexFilter) { if (++regexCount > MAX_REGEX) return false; }
+    if (r.condition.regexFilter) { if (++regexCount > maxRegex) return false; }
     return true;
-  }).slice(0, MAX_DYNAMIC);
+  }).slice(0, maxDynamic);
 
   await store.set({ [RULES_KEY]: rules, [CSS_KEY]: E.buildCss(selectors, exceptions) });
-  const applied = await applyDynamicRules();
+  const applied = await applyDynamicRules(true);
   return { rules: rules.length, applied: applied.ok, rejected: applied.bad, cosmetic: selectors.size };
 }
 
@@ -147,38 +209,48 @@ async function rebuild() {
 async function downloadList(list) {
   // Use plain GET without custom conditional headers to prevent CORS preflight OPTIONS requests,
   // which external hosts (GitHub raw, AdblockPlus) reject with 403/501.
-  const res = await fetch(list.url);
-  if (!res.ok) throw new Error('HTTP ' + res.status);
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS);
+  try {
+    const res = await fetch(list.url, { signal: ctrl.signal });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
 
-  const acc = E.newAccumulator();
-  const decoder = new TextDecoder();
-  const reader = res.body.getReader();
-  let buf = '';
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    buf += decoder.decode(value, { stream: true });
-    let start = 0, nl;
-    while ((nl = buf.indexOf('\n', start)) !== -1) {
-      E.feedLine(acc, buf.slice(start, nl));
-      start = nl + 1;
+    const acc = E.newAccumulator();
+    if (res.body && typeof res.body.getReader === 'function') {
+      const decoder = new TextDecoder();
+      const reader = res.body.getReader();
+      let buf = '';
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buf += decoder.decode(value, { stream: true });
+        let start = 0, nl;
+        while ((nl = buf.indexOf('\n', start)) !== -1) {
+          E.feedLine(acc, buf.slice(start, nl));
+          start = nl + 1;
+        }
+        buf = buf.slice(start);
+      }
+      buf += decoder.decode();
+      if (buf) E.feedLine(acc, buf);
+    } else {
+      const text = await res.text();
+      for (const line of text.split('\n')) E.feedLine(acc, line);
     }
-    buf = buf.slice(start);
-  }
-  buf += decoder.decode();
-  if (buf) E.feedLine(acc, buf);
 
-  return {
-    data: E.serialize(acc),
-    meta: { etag: res.headers.get('etag') || '', lastModified: res.headers.get('last-modified') || '' },
-  };
+    return {
+      data: E.serialize(acc),
+      meta: { etag: res.headers.get('etag') || '', lastModified: res.headers.get('last-modified') || '' },
+    };
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 // ------------------------------------------------------------------ the daily update
 function runUpdate() {
   if (updating) return updating;
   updating = (async () => {
-    const keepAlive = setInterval(() => chrome.runtime.getPlatformInfo(() => {}), 20000);
     try {
       const lists = await getLists();
       const stored = await store.get([META_KEY, STATUS_KEY]);
@@ -187,17 +259,27 @@ function runUpdate() {
       const statuses = {};
       let anyOk = false;
 
-      for (const list of lists) {
-        try {
+      const downloads = await Promise.allSettled(
+        lists.map(async (list) => {
           const r = await downloadList(list);
           await store.set({ [DATA_PREFIX + list.name]: r.data });
+          return { name: list.name, meta: r.meta, data: r.data };
+        })
+      );
+
+      for (let i = 0; i < lists.length; i++) {
+        const list = lists[i];
+        const res = downloads[i];
+        if (res.status === 'fulfilled') {
+          const r = res.value;
           metaAll[list.name] = r.meta;
           statuses[list.name] = {
             ok: true, notModified: false, checkedAt: Date.now(), updatedAt: Date.now(),
             network: r.data.network.length, cosmetic: r.data.cosmetic.length, scriptlets: r.data.scriptlets,
           };
           anyOk = true;
-        } catch (err) {
+        } else {
+          const err = res.reason;
           statuses[list.name] = { ...(prev[list.name] || {}), ok: false, error: String((err && err.message) || err), checkedAt: Date.now() };
         }
       }
@@ -205,25 +287,30 @@ function runUpdate() {
       await store.set({ [META_KEY]: metaAll });
       const built = await rebuild();
       const old = stored[STATUS_KEY] || {};
+      const now = Date.now();
       const status = {
-        lastRun: Date.now(),
-        lastSuccess: anyOk ? Date.now() : old.lastSuccess || 0,
+        lastRun: now,
+        lastSuccess: anyOk ? now : old.lastSuccess || 0,
         lists: statuses,
         rules: built.rules, applied: built.applied, rejected: built.rejected, cosmetic: built.cosmetic,
       };
       await store.set({ [STATUS_KEY]: status });
       return status;
     } finally {
-      clearInterval(keepAlive);
       updating = null;
     }
   })();
   return updating;
 }
 
-async function ensureAlarm() {
+async function ensureAlarm(delayInMinutes = PERIOD_MIN) {
+  try {
+    chrome.alarms.clear('ytaf-daily-update');
+  } catch (_) {}
   const a = await chrome.alarms.get(ALARM);
-  if (!a) chrome.alarms.create(ALARM, { periodInMinutes: PERIOD_MIN, delayInMinutes: 1 });
+  if (!a || a.periodInMinutes !== PERIOD_MIN) {
+    chrome.alarms.create(ALARM, { periodInMinutes: PERIOD_MIN, delayInMinutes });
+  }
 }
 
 async function updateIfStale() {
@@ -236,10 +323,10 @@ async function updateIfStale() {
 (async () => {
   try {
     await syncStaticRulesets();
-    await applyDynamicRules();
+    await applyDynamicRules(false);
     await ensureAlarm();
     await updateAllTabs();
-    await ensureInjectedInExistingTabs();
+    await updateIfStale();
   } catch (e) {
     console.warn('[YTAF] boot failed', e);
   }
@@ -258,26 +345,37 @@ const ICONS_INACTIVE = {
   128: 'icons/icon128_gray.png'
 };
 
+function isYouTubeUrl(url) {
+  if (!url) return false;
+  try {
+    const host = new URL(url).hostname;
+    return (
+      host === 'youtube.com' ||
+      host.endsWith('.youtube.com') ||
+      host === 'youtube-nocookie.com' ||
+      host.endsWith('.youtube-nocookie.com') ||
+      host === 'youtubekids.com' ||
+      host.endsWith('.youtubekids.com')
+    );
+  } catch (_) {
+    return false;
+  }
+}
+
+function safeActionCall(promise) {
+  if (promise && typeof promise.catch === 'function') promise.catch(() => {});
+}
+
 function updateTabState(tabId, url) {
   if (!tabId) return;
   try {
-    let isYT = false;
-    if (url) {
-      try {
-        const host = new URL(url).hostname;
-        isYT = host === 'youtube.com' || host.endsWith('.youtube.com');
-      } catch (_) {}
-    }
-
-    if (isYT) {
-      chrome.action.setIcon({ tabId, path: ICONS_ACTIVE });
-      chrome.action.setBadgeText({ tabId, text: '' });
-      chrome.action.setTitle({ tabId, title: 'YouTube Advanced Features (Active)' });
-    } else {
-      chrome.action.setIcon({ tabId, path: ICONS_INACTIVE });
-      chrome.action.setBadgeText({ tabId, text: '' });
-      chrome.action.setTitle({ tabId, title: 'YouTube Advanced Features (Inactive)' });
-    }
+    const isYT = isYouTubeUrl(url);
+    safeActionCall(chrome.action.setIcon({ tabId, path: isYT ? ICONS_ACTIVE : ICONS_INACTIVE }));
+    safeActionCall(chrome.action.setBadgeText({ tabId, text: '' }));
+    safeActionCall(chrome.action.setTitle({
+      tabId,
+      title: isYT ? 'YouTube Advanced Features (Active)' : 'YouTube Advanced Features (Inactive)',
+    }));
   } catch (_) {}
 }
 
@@ -290,39 +388,43 @@ async function updateAllTabs() {
   } catch (_) {}
 }
 
+async function ensureInjectInTab(tabId) {
+  if (!tabId || injectingTabs.has(tabId)) return;
+  injectingTabs.add(tabId);
+  try {
+    const results = await chrome.scripting.executeScript({
+      target: { tabId },
+      func: () => Boolean(window.__ytafInjected || window.__ytafReady || window.__ytafContentInjected || document.documentElement?.hasAttribute('data-ytaf-injected')),
+    });
+    const check = results && results[0];
+    if (check && !check.result) {
+      await chrome.scripting.executeScript({
+        target: { tabId },
+        files: ['main_world.js'],
+        world: 'MAIN',
+      });
+      await chrome.scripting.insertCSS({
+        target: { tabId },
+        files: ['cosmetic.css', 'content.css'],
+      });
+      await chrome.scripting.executeScript({
+        target: { tabId },
+        files: ['content.js'],
+      });
+    }
+  } catch (_) {
+  } finally {
+    injectingTabs.delete(tabId);
+  }
+}
+
 async function ensureInjectedInExistingTabs() {
   try {
     const tabs = await chrome.tabs.query({});
     for (const tab of tabs) {
-      if (!tab.id || !tab.url) continue;
-      let isYT = false;
-      try {
-        const host = new URL(tab.url).hostname;
-        isYT = host === 'youtube.com' || host.endsWith('.youtube.com');
-      } catch (_) {}
-      if (!isYT) continue;
-
-      try {
-        const [check] = await chrome.scripting.executeScript({
-          target: { tabId: tab.id },
-          func: () => Boolean(window.__ytafInjected || window.__ytafReady || window.__ytafContentInjected),
-        });
-        if (check && !check.result) {
-          await chrome.scripting.executeScript({
-            target: { tabId: tab.id },
-            files: ['main_world.js'],
-            world: 'MAIN',
-          });
-          await chrome.scripting.insertCSS({
-            target: { tabId: tab.id },
-            files: ['content.css', 'cosmetic.css'],
-          });
-          await chrome.scripting.executeScript({
-            target: { tabId: tab.id },
-            files: ['content.js'],
-          });
-        }
-      } catch (_) {}
+      if (tab && tab.id && isYouTubeUrl(tab.url)) {
+        await ensureInjectInTab(tab.id);
+      }
     }
   } catch (_) {}
 }
@@ -330,22 +432,8 @@ async function ensureInjectedInExistingTabs() {
 chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
   const currentUrl = changeInfo.url || (tab && tab.url);
   if (currentUrl) updateTabState(tabId, currentUrl);
-  if ((changeInfo.status === 'complete' || Boolean(changeInfo.url)) && tab && tab.url) {
-    try {
-      const host = new URL(tab.url).hostname;
-      if (host === 'youtube.com' || host.endsWith('.youtube.com')) {
-        chrome.scripting.executeScript({
-          target: { tabId },
-          func: () => Boolean(window.__ytafInjected || window.__ytafReady || window.__ytafContentInjected),
-        }).then(([check]) => {
-          if (check && !check.result) {
-            chrome.scripting.executeScript({ target: { tabId }, files: ['main_world.js'], world: 'MAIN' }).catch(() => {});
-            chrome.scripting.insertCSS({ target: { tabId }, files: ['content.css', 'cosmetic.css'] }).catch(() => {});
-            chrome.scripting.executeScript({ target: { tabId }, files: ['content.js'] }).catch(() => {});
-          }
-        }).catch(() => {});
-      }
-    } catch (_) {}
+  if (changeInfo.status === 'complete' && tab && isYouTubeUrl(tab.url)) {
+    ensureInjectInTab(tabId);
   }
 });
 
@@ -361,18 +449,16 @@ chrome.runtime.onInstalled.addListener(async () => {
   try {
     await syncStaticRulesets();
     await rebuild();
-    await ensureAlarm();
+    await ensureAlarm(PERIOD_MIN);
     await updateAllTabs();
     await ensureInjectedInExistingTabs();
-    runUpdate().catch((e) => console.warn('[YTAF] update failed', e));
+    await runUpdate().catch((e) => console.warn('[YTAF] update failed', e));
   } catch (e) { console.warn('[YTAF] install failed', e); }
 });
 
 chrome.runtime.onStartup.addListener(async () => {
   try {
-    await syncStaticRulesets();
-    await applyDynamicRules();
-    await ensureAlarm();
+    await ensureAlarm(PERIOD_MIN);
     await updateIfStale();
     await updateAllTabs();
     await ensureInjectedInExistingTabs();
@@ -380,13 +466,18 @@ chrome.runtime.onStartup.addListener(async () => {
 });
 
 chrome.alarms.onAlarm.addListener((alarm) => {
-  if (alarm.name === ALARM) runUpdate().catch((e) => console.warn('[YTAF] update failed', e));
+  if (alarm.name === ALARM) {
+    return runUpdate().catch((e) => console.warn('[YTAF] update failed', e));
+  }
 });
 
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area === 'local' && changes[SWITCH_KEY]) {
+    const prev = changes[SWITCH_KEY].oldValue !== false;
+    const next = changes[SWITCH_KEY].newValue !== false;
+    if (prev === next) return;
     syncStaticRulesets().catch(() => {});
-    applyDynamicRules().catch(() => {});
+    applyDynamicRules(true).catch(() => {});
   }
 });
 
@@ -399,8 +490,10 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     return false;
   }
   if (msg.type === 'update-now') {
-    runUpdate().then((s) => sendResponse({ ok: true, status: s }))
-      .catch((e) => sendResponse({ ok: false, error: String((e && e.message) || e) }));
+    runUpdate().then((s) => {
+      const anySuccess = Boolean(s && s.lastSuccess && s.lastSuccess === s.lastRun);
+      sendResponse({ ok: anySuccess, status: s });
+    }).catch((e) => sendResponse({ ok: false, error: String((e && e.message) || e) }));
     return true; // async response
   }
   return false;

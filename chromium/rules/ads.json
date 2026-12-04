@@ -1,400 +1,280 @@
 [
-  {
-    "id": 1,
-    "priority": 1,
-    "action": {
-      "type": "block"
+    {
+        "id":  1,
+        "priority":  1,
+        "action":  {
+                       "type":  "block"
+                   },
+        "condition":  {
+                          "urlFilter":  "||youtube.com/_get_ads?",
+                          "initiatorDomains":  [
+                                                   "youtube.com",
+                                                   "youtube-nocookie.com",
+                                                   "youtubekids.com"
+                                               ]
+                      }
     },
-    "condition": {
-      "urlFilter": "||doubleclick.net^",
-      "initiatorDomains": [
-        "youtube.com",
-        "youtube-nocookie.com",
-        "youtubekids.com"
-      ]
-    }
-  },
-  {
-    "id": 2,
-    "priority": 1,
-    "action": {
-      "type": "block"
+    {
+        "id":  2,
+        "priority":  1,
+        "action":  {
+                       "type":  "block"
+                   },
+        "condition":  {
+                          "urlFilter":  "||youtube.com/get_midroll_info",
+                          "initiatorDomains":  [
+                                                   "youtube.com",
+                                                   "youtube-nocookie.com",
+                                                   "youtubekids.com"
+                                               ]
+                      }
     },
-    "condition": {
-      "urlFilter": "||googleads.g.doubleclick.net^",
-      "initiatorDomains": [
-        "youtube.com",
-        "youtube-nocookie.com",
-        "youtubekids.com"
-      ]
-    }
-  },
-  {
-    "id": 3,
-    "priority": 1,
-    "action": {
-      "type": "block"
+    {
+        "id":  3,
+        "priority":  1,
+        "action":  {
+                       "type":  "block"
+                   },
+        "condition":  {
+                          "urlFilter":  "||youtube.com/youtubei/v1/player/ad_break",
+                          "initiatorDomains":  [
+                                                   "youtube.com",
+                                                   "youtube-nocookie.com",
+                                                   "youtubekids.com"
+                                               ]
+                      }
     },
-    "condition": {
-      "urlFilter": "||pubads.g.doubleclick.net^",
-      "initiatorDomains": [
-        "youtube.com",
-        "youtube-nocookie.com",
-        "youtubekids.com"
-      ]
-    }
-  },
-  {
-    "id": 4,
-    "priority": 1,
-    "action": {
-      "type": "block"
+    {
+        "id":  4,
+        "priority":  1,
+        "action":  {
+                       "type":  "block"
+                   },
+        "condition":  {
+                          "urlFilter":  "||ads.youtube.com^",
+                          "initiatorDomains":  [
+                                                   "youtube.com",
+                                                   "youtube-nocookie.com",
+                                                   "youtubekids.com"
+                                               ]
+                      }
     },
-    "condition": {
-      "urlFilter": "||securepubads.g.doubleclick.net^",
-      "initiatorDomains": [
-        "youtube.com",
-        "youtube-nocookie.com",
-        "youtubekids.com"
-      ]
-    }
-  },
-  {
-    "id": 5,
-    "priority": 1,
-    "action": {
-      "type": "block"
+    {
+        "id":  5,
+        "priority":  1,
+        "action":  {
+                       "type":  "block"
+                   },
+        "condition":  {
+                          "urlFilter":  "||youtube.com/get_video_info?*adunit",
+                          "domainType":  "firstParty",
+                          "initiatorDomains":  [
+                                                   "youtube.com",
+                                                   "youtube-nocookie.com",
+                                                   "youtubekids.com"
+                                               ]
+                      }
     },
-    "condition": {
-      "urlFilter": "||adservice.google.com^",
-      "initiatorDomains": [
-        "youtube.com",
-        "youtube-nocookie.com",
-        "youtubekids.com"
-      ]
-    }
-  },
-  {
-    "id": 6,
-    "priority": 1,
-    "action": {
-      "type": "block"
+    {
+        "id":  6,
+        "priority":  1,
+        "action":  {
+                       "type":  "block"
+                   },
+        "condition":  {
+                          "urlFilter":  "||youtube.com/get_video_info?*=adunit\u0026",
+                          "initiatorDomains":  [
+                                                   "youtube.com",
+                                                   "youtube-nocookie.com",
+                                                   "youtubekids.com"
+                                               ]
+                      }
     },
-    "condition": {
-      "urlFilter": "||googleadservices.com^",
-      "initiatorDomains": [
-        "youtube.com",
-        "youtube-nocookie.com",
-        "youtubekids.com"
-      ]
-    }
-  },
-  {
-    "id": 7,
-    "priority": 1,
-    "action": {
-      "type": "block"
+    {
+        "id":  7,
+        "priority":  1,
+        "action":  {
+                       "type":  "block"
+                   },
+        "condition":  {
+                          "urlFilter":  "||youtube.com/pcs/activeview",
+                          "initiatorDomains":  [
+                                                   "youtube.com",
+                                                   "youtube-nocookie.com",
+                                                   "youtubekids.com"
+                                               ]
+                      }
     },
-    "condition": {
-      "urlFilter": "||googlesyndication.com^",
-      "initiatorDomains": [
-        "youtube.com",
-        "youtube-nocookie.com",
-        "youtubekids.com"
-      ]
-    }
-  },
-  {
-    "id": 8,
-    "priority": 1,
-    "action": {
-      "type": "block"
+    {
+        "id":  8,
+        "priority":  1,
+        "action":  {
+                       "type":  "block"
+                   },
+        "condition":  {
+                          "urlFilter":  "||youtube.com/set_awesome?",
+                          "initiatorDomains":  [
+                                                   "youtube.com",
+                                                   "youtube-nocookie.com",
+                                                   "youtubekids.com"
+                                               ]
+                      }
     },
-    "condition": {
-      "urlFilter": "||googletagservices.com^",
-      "initiatorDomains": [
-        "youtube.com",
-        "youtube-nocookie.com",
-        "youtubekids.com"
-      ]
-    }
-  },
-  {
-    "id": 9,
-    "priority": 1,
-    "action": {
-      "type": "block"
+    {
+        "id":  9,
+        "priority":  1,
+        "action":  {
+                       "type":  "block"
+                   },
+        "condition":  {
+                          "urlFilter":  "||ytimgg.com^",
+                          "initiatorDomains":  [
+                                                   "youtube.com",
+                                                   "youtube-nocookie.com",
+                                                   "youtubekids.com"
+                                               ]
+                      }
     },
-    "condition": {
-      "urlFilter": "||youtube.com/pagead/",
-      "initiatorDomains": [
-        "youtube.com",
-        "youtube-nocookie.com",
-        "youtubekids.com"
-      ]
-    }
-  },
-  {
-    "id": 10,
-    "priority": 1,
-    "action": {
-      "type": "block"
+    {
+        "id":  10,
+        "priority":  1,
+        "action":  {
+                       "type":  "block"
+                   },
+        "condition":  {
+                          "urlFilter":  "||visit.youtubeintro.online^",
+                          "initiatorDomains":  [
+                                                   "youtube.com",
+                                                   "youtube-nocookie.com",
+                                                   "youtubekids.com"
+                                               ]
+                      }
     },
-    "condition": {
-      "urlFilter": "||youtube.com/_get_ads?",
-      "initiatorDomains": [
-        "youtube.com",
-        "youtube-nocookie.com",
-        "youtubekids.com"
-      ]
-    }
-  },
-  {
-    "id": 11,
-    "priority": 1,
-    "action": {
-      "type": "block"
+    {
+        "id":  11,
+        "priority":  1,
+        "action":  {
+                       "type":  "block"
+                   },
+        "condition":  {
+                          "urlFilter":  "||googlevideo.com/initplayback?source=youtube\u0026*\u0026c=TVHTML5\u0026oad=",
+                          "resourceTypes":  [
+                                                "xmlhttprequest"
+                                            ],
+                          "initiatorDomains":  [
+                                                   "youtube.com",
+                                                   "youtube-nocookie.com",
+                                                   "youtubekids.com"
+                                               ]
+                      }
     },
-    "condition": {
-      "urlFilter": "||youtube.com/get_midroll_info",
-      "initiatorDomains": [
-        "youtube.com",
-        "youtube-nocookie.com",
-        "youtubekids.com"
-      ]
-    }
-  },
-  {
-    "id": 12,
-    "priority": 1,
-    "action": {
-      "type": "block"
+    {
+        "id":  12,
+        "priority":  2,
+        "action":  {
+                       "type":  "allow"
+                   },
+        "condition":  {
+                          "urlFilter":  "||static.doubleclick.net/instream/ad_status.js",
+                          "initiatorDomains":  [
+                                                   "youtube.com",
+                                                   "youtube-nocookie.com",
+                                                   "youtubekids.com"
+                                               ]
+                      }
     },
-    "condition": {
-      "urlFilter": "||youtube.com/youtubei/v1/player/ad_break",
-      "initiatorDomains": [
-        "youtube.com",
-        "youtube-nocookie.com",
-        "youtubekids.com"
-      ]
-    }
-  },
-  {
-    "id": 13,
-    "priority": 1,
-    "action": {
-      "type": "block"
+    {
+        "id":  13,
+        "priority":  2,
+        "action":  {
+                       "type":  "allow"
+                   },
+        "condition":  {
+                          "urlFilter":  "||youtube.com/get_video_info*\u0026el=editpage",
+                          "initiatorDomains":  [
+                                                   "youtube.com",
+                                                   "youtube-nocookie.com",
+                                                   "youtubekids.com"
+                                               ]
+                      }
     },
-    "condition": {
-      "urlFilter": "||youtube.com/api/stats/ads",
-      "initiatorDomains": [
-        "youtube.com",
-        "youtube-nocookie.com",
-        "youtubekids.com"
-      ]
-    }
-  },
-  {
-    "id": 14,
-    "priority": 1,
-    "action": {
-      "type": "block"
+    {
+        "id":  14,
+        "priority":  2,
+        "action":  {
+                       "type":  "allow"
+                   },
+        "condition":  {
+                          "urlFilter":  "||youtube.com/get_video_info?*embedded",
+                          "resourceTypes":  [
+                                                "other"
+                                            ],
+                          "domainType":  "firstParty",
+                          "initiatorDomains":  [
+                                                   "youtube.com",
+                                                   "youtube-nocookie.com",
+                                                   "youtubekids.com"
+                                               ]
+                      }
     },
-    "condition": {
-      "urlFilter": "||ads.youtube.com^",
-      "initiatorDomains": [
-        "youtube.com",
-        "youtube-nocookie.com",
-        "youtubekids.com"
-      ]
-    }
-  },
-  {
-    "id": 15,
-    "priority": 1,
-    "action": {
-      "type": "block"
+    {
+        "id":  15,
+        "priority":  2,
+        "action":  {
+                       "type":  "allow"
+                   },
+        "condition":  {
+                          "urlFilter":  "||s.youtube.com/api/stats/playback?",
+                          "initiatorDomains":  [
+                                                   "youtube.com",
+                                                   "youtube-nocookie.com",
+                                                   "youtubekids.com"
+                                               ]
+                      }
     },
-    "condition": {
-      "urlFilter": "||youtube.com/get_video_info?*adunit",
-      "domainType": "firstParty",
-      "initiatorDomains": [
-        "youtube.com",
-        "youtube-nocookie.com",
-        "youtubekids.com"
-      ]
-    }
-  },
-  {
-    "id": 16,
-    "priority": 1,
-    "action": {
-      "type": "block"
+    {
+        "id":  16,
+        "priority":  1,
+        "action":  {
+                       "type":  "block"
+                   },
+        "condition":  {
+                          "urlFilter":  "||youtube.com/ptracking?",
+                          "initiatorDomains":  [
+                                                   "youtube.com",
+                                                   "youtube-nocookie.com",
+                                                   "youtubekids.com"
+                                               ]
+                      }
     },
-    "condition": {
-      "urlFilter": "||youtube.com/get_video_info?*=adunit&",
-      "initiatorDomains": [
-        "youtube.com",
-        "youtube-nocookie.com",
-        "youtubekids.com"
-      ]
-    }
-  },
-  {
-    "id": 17,
-    "priority": 1,
-    "action": {
-      "type": "block"
+    {
+        "id":  17,
+        "priority":  1,
+        "action":  {
+                       "type":  "block"
+                   },
+        "condition":  {
+                          "urlFilter":  "||youtube.com/api/stats/qoe?*\u0026adformat=",
+                          "initiatorDomains":  [
+                                                   "youtube.com",
+                                                   "youtube-nocookie.com",
+                                                   "youtubekids.com"
+                                               ]
+                      }
     },
-    "condition": {
-      "urlFilter": "||youtube.com/pcs/activeview",
-      "initiatorDomains": [
-        "youtube.com",
-        "youtube-nocookie.com",
-        "youtubekids.com"
-      ]
+    {
+        "id":  18,
+        "priority":  1,
+        "action":  {
+                       "type":  "block"
+                   },
+        "condition":  {
+                          "urlFilter":  "||youtube.com/youtubei/v1/att/get?",
+                          "initiatorDomains":  [
+                                                   "youtube.com",
+                                                   "youtube-nocookie.com",
+                                                   "youtubekids.com"
+                                               ]
+                      }
     }
-  },
-  {
-    "id": 18,
-    "priority": 1,
-    "action": {
-      "type": "block"
-    },
-    "condition": {
-      "urlFilter": "||youtube.com/set_awesome?",
-      "initiatorDomains": [
-        "youtube.com",
-        "youtube-nocookie.com",
-        "youtubekids.com"
-      ]
-    }
-  },
-  {
-    "id": 19,
-    "priority": 1,
-    "action": {
-      "type": "block"
-    },
-    "condition": {
-      "urlFilter": "||fcmatch.youtube.com^",
-      "initiatorDomains": [
-        "youtube.com",
-        "youtube-nocookie.com",
-        "youtubekids.com"
-      ]
-    }
-  },
-  {
-    "id": 20,
-    "priority": 1,
-    "action": {
-      "type": "block"
-    },
-    "condition": {
-      "urlFilter": "||ytimgg.com^",
-      "initiatorDomains": [
-        "youtube.com",
-        "youtube-nocookie.com",
-        "youtubekids.com"
-      ]
-    }
-  },
-  {
-    "id": 21,
-    "priority": 1,
-    "action": {
-      "type": "block"
-    },
-    "condition": {
-      "urlFilter": "||visit.youtubeintro.online^",
-      "initiatorDomains": [
-        "youtube.com",
-        "youtube-nocookie.com",
-        "youtubekids.com"
-      ]
-    }
-  },
-  {
-    "id": 22,
-    "priority": 1,
-    "action": {
-      "type": "block"
-    },
-    "condition": {
-      "urlFilter": "||googlevideo.com/initplayback?source=youtube&*&c=TVHTML5&oad=",
-      "resourceTypes": [
-        "xmlhttprequest"
-      ],
-      "initiatorDomains": [
-        "youtube.com",
-        "youtube-nocookie.com",
-        "youtubekids.com"
-      ]
-    }
-  },
-  {
-    "id": 23,
-    "priority": 2,
-    "action": {
-      "type": "allow"
-    },
-    "condition": {
-      "urlFilter": "||static.doubleclick.net/instream/ad_status.js",
-      "initiatorDomains": [
-        "youtube.com",
-        "youtube-nocookie.com",
-        "youtubekids.com"
-      ]
-    }
-  },
-  {
-    "id": 24,
-    "priority": 2,
-    "action": {
-      "type": "allow"
-    },
-    "condition": {
-      "urlFilter": "||youtube.com/get_video_info*&el=editpage",
-      "initiatorDomains": [
-        "youtube.com",
-        "youtube-nocookie.com",
-        "youtubekids.com"
-      ]
-    }
-  },
-  {
-    "id": 25,
-    "priority": 2,
-    "action": {
-      "type": "allow"
-    },
-    "condition": {
-      "urlFilter": "||youtube.com/get_video_info?*embedded",
-      "resourceTypes": [
-        "other"
-      ],
-      "domainType": "firstParty",
-      "initiatorDomains": [
-        "youtube.com",
-        "youtube-nocookie.com",
-        "youtubekids.com"
-      ]
-    }
-  },
-  {
-    "id": 26,
-    "priority": 2,
-    "action": {
-      "type": "allow"
-    },
-    "condition": {
-      "urlFilter": "||s.youtube.com/api/stats/playback?",
-      "initiatorDomains": [
-        "youtube.com",
-        "youtube-nocookie.com",
-        "youtubekids.com"
-      ]
-    }
-  }
 ]

@@ -5,5 +5,6 @@
   { "name": "adg-18-cookies",         "category": "ads",      "url": "https://raw.githubusercontent.com/AdguardTeam/FiltersRegistry/master/filters/filter_18_Annoyances_Cookies/filter.txt" },
   { "name": "adg-15-dns",             "category": "ads",      "url": "https://raw.githubusercontent.com/AdguardTeam/FiltersRegistry/master/filters/filter_15_DnsFilter/filter.txt" },
   { "name": "adg-17-trackparam",      "category": "tracking", "url": "https://raw.githubusercontent.com/AdguardTeam/FiltersRegistry/master/filters/filter_17_TrackParam/filter.txt" },
-  { "name": "adg-2-base",             "category": "ads",      "url": "https://raw.githubusercontent.com/AdguardTeam/FiltersRegistry/master/filters/filter_2_Base/filter.txt" }
+  { "name": "adg-2-base",             "category": "ads",      "url": "https://raw.githubusercontent.com/AdguardTeam/FiltersRegistry/master/filters/filter_2_Base/filter.txt" },
+  { "name": "ublock-filters",         "category": "ads",      "url": "https://ublockorigin.github.io/uAssets/filters/filters.txt" }
 ]
